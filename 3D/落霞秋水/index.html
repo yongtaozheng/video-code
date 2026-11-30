@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#272c3a" />
+    <title>落霞秋水 · 江天一色</title>
+    <link rel="stylesheet" href="assets/style.css" />
+    <script defer src="assets/three.min.js"></script>
+    <script defer src="assets/landscape.js"></script>
+    <script defer src="assets/scene.js"></script>
+  </head>
+  <body>
+    <main aria-label="落霞秋水互动场景">
+      <canvas
+        id="scene"
+        tabindex="0"
+        aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Enter Space"
+        aria-label="晚霞、江水、远山与一只掠过江面的孤鹜"
+      ></canvas>
+      <div class="vignette" aria-hidden="true"></div>
+      <header class="title">
+        <div class="title-line">
+          <span class="seal" aria-hidden="true">秋</span>
+          <h1>落霞秋水</h1>
+        </div>
+        <p>王勃<span aria-hidden="true"> · </span>《滕王阁序》</p>
+      </header>
+      <figure class="poem">
+        <blockquote>
+          <span>落霞与孤鹜齐飞，</span><span>秋水共长天一色。</span>
+        </blockquote>
+      </figure>
+      <p id="error" role="alert" hidden>
+        实时画面加载失败，请在支持 WebGL 2 的浏览器中打开。
+      </p>
+    </main>
+  </body>
+</html>
