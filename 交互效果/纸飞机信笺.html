@@ -1,0 +1,942 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>纸飞机信笺</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #203c48;
+        --muted: #596c70;
+        --vermilion: #a84632;
+        --rule: #53697745;
+        --sheet: #fff9e9;
+        --serif: 'Songti SC', 'Noto Serif CJK SC', 'SimSun', Georgia, serif;
+        font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        color: var(--ink);
+        background: #bdcfcc;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+      }
+      .desk {
+        position: relative;
+        isolation: isolate;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        padding: clamp(20px, 6vh, 70px) clamp(13px, 4vw, 55px);
+        overflow: clip;
+        background:
+          linear-gradient(
+            122deg,
+            transparent 0 24%,
+            #fff9d943 24.4% 39%,
+            transparent 39.6% 42%,
+            #fff8d834 42.5% 56%,
+            transparent 56.7%
+          ),
+          radial-gradient(
+            ellipse at 24% 14%,
+            #eff3de 0%,
+            #c7d9d2 47%,
+            #99b4b3 92%
+          );
+      }
+      .desk::before {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        pointer-events: none;
+        inset: 0;
+        opacity: 0.45;
+        background: repeating-linear-gradient(
+          2deg,
+          transparent 0 4px,
+          #435f6810 5px,
+          transparent 6px 9px
+        );
+      }
+      .letter,
+      .receipt {
+        position: relative;
+        width: min(100%, 528px);
+        background:
+          radial-gradient(ellipse at 19% 5%, #fffff5a3, transparent 65%),
+          repeating-linear-gradient(
+            96deg,
+            #80634408 0 1px,
+            transparent 1px 5px
+          ),
+          var(--sheet);
+        border: 1px solid #a3916c62;
+        color: var(--ink);
+        box-shadow:
+          1px 2px 2px #38413a24,
+          4px 9px 13px #3147412b,
+          14px 30px 45px #35595336;
+      }
+      .letter {
+        padding: clamp(22px, 4.4vw, 43px);
+      }
+      .letter::before,
+      .receipt::before {
+        content: '';
+        position: absolute;
+        inset: 0 0 auto;
+        height: 6px;
+        background: repeating-linear-gradient(
+          123deg,
+          #47697b 0 12px,
+          #faf2d9 12px 21px,
+          #aa5343 21px 33px,
+          #faf2d9 33px 43px
+        );
+      }
+      .letter-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 17px;
+        border-bottom: 1px solid var(--rule);
+        gap: 15px;
+      }
+      h1,
+      h2 {
+        font-family: var(--serif);
+        font-weight: 650;
+        margin: 0;
+        letter-spacing: 0.06em;
+      }
+      h1 {
+        font-size: clamp(30px, 5.7vw, 45px);
+        line-height: 1.2;
+      }
+      time {
+        display: block;
+        color: var(--muted);
+        font:
+          12px Georgia,
+          serif;
+        letter-spacing: 0.14em;
+        margin-top: 9px;
+      }
+      .postage {
+        position: relative;
+        flex: 0 0 auto;
+        width: 66px;
+        height: 76px;
+        padding: 6px;
+        background: #e0d8b8;
+        mask:
+          radial-gradient(circle at 3px 0, transparent 2px, #000 2.6px) 0 0 /
+            6px 100%,
+          radial-gradient(circle at 0 3px, transparent 2px, #000 2.6px) 0 0 /
+            100% 6px;
+        mask-composite: intersect;
+        transform: rotate(5deg);
+      }
+      .postage-art {
+        position: relative;
+        display: block;
+        height: 100%;
+        overflow: hidden;
+        border: 2px solid #f6ebc6;
+        background:
+          radial-gradient(circle at 72% 24%, #f4c890 0 10%, transparent 11%),
+          linear-gradient(141deg, #567f8a, #89a69a);
+      }
+      .postage-art::before,
+      .postage-art::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+      }
+      .postage-art::before {
+        background: #52716a;
+        clip-path: polygon(
+          0 75%,
+          23% 52%,
+          38% 65%,
+          60% 48%,
+          85% 73%,
+          100% 62%,
+          100% 100%,
+          0 100%
+        );
+      }
+      .postage-art::after {
+        background: #fff4cf;
+        clip-path: polygon(
+          8% 44%,
+          81% 22%,
+          43% 54%,
+          38% 68%,
+          31% 54%,
+          19% 58%,
+          23% 49%
+        );
+      }
+      .fields {
+        margin: 24px 0 0;
+      }
+      .address {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        color: #45565a;
+      }
+      input,
+      textarea,
+      button {
+        font: inherit;
+      }
+      input,
+      textarea {
+        color: var(--ink);
+        outline: none;
+        width: 100%;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+      }
+      input {
+        height: 36px;
+        font-family: var(--serif);
+        font-size: 17px;
+        border-bottom: 1px solid var(--rule);
+      }
+      input::placeholder,
+      textarea::placeholder {
+        color: #7d8377;
+        opacity: 1;
+      }
+      .message-label {
+        margin-top: 21px;
+      }
+      textarea {
+        display: block;
+        margin-top: 5px;
+        height: 128px;
+        resize: none;
+        padding: 0 2px;
+        font: 17px/32px var(--serif);
+        background: repeating-linear-gradient(
+          transparent 0 31px,
+          var(--rule) 31px 32px
+        );
+      }
+      input:focus,
+      textarea:focus {
+        box-shadow: 0 1.5px #49727b;
+      }
+      .foot {
+        display: flex;
+        margin-top: 24px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .count {
+        color: var(--muted);
+        font:
+          12px Georgia,
+          serif;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.07em;
+      }
+      .send,
+      .again {
+        border: 1px solid #8f3e30;
+        background: var(--vermilion);
+        color: #fff8e8;
+        border-radius: 3px;
+        min-height: 44px;
+        padding: 9px 19px;
+        font-weight: 600;
+        font-size: 15px;
+        letter-spacing: 0.09em;
+        cursor: pointer;
+      }
+      .send:hover,
+      .again:hover {
+        background: #893826;
+      }
+      button:focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: 4px;
+      }
+      .receipt {
+        padding: 38px;
+        text-align: center;
+        grid-area: 1 / 1;
+        max-width: 340px;
+      }
+      .receipt h2 {
+        font-size: 29px;
+      }
+      .again {
+        margin-top: 20px;
+      }
+      .letter {
+        grid-area: 1 / 1;
+      }
+      .scene {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        z-index: 3;
+        pointer-events: none;
+      }
+      .model {
+        position: absolute;
+        top: 0;
+        left: 0;
+        transform-origin: 0 0;
+        filter: drop-shadow(2px 8px 8px #34433c49);
+      }
+      .facet {
+        position: absolute;
+        inset: 0;
+        transform-origin: 0 0;
+      }
+      .snapshot-field {
+        display: block;
+        overflow: hidden;
+      }
+      .snapshot-field span {
+        display: block;
+      }
+      .snapshot-button {
+        display: inline-block;
+      }
+      .receipt p {
+        margin: 11px 0 0;
+        color: var(--muted);
+        overflow-wrap: anywhere;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .receipt:not([hidden]) {
+          animation: arrive 240ms ease-out both;
+        }
+        @keyframes arrive {
+          from {
+            opacity: 0;
+            transform: translateY(6px);
+          }
+        }
+      }
+      .facet .letter {
+        width: 100%;
+        height: 100%;
+        box-shadow: none;
+      }
+      .facet::before,
+      .facet::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      .facet::before {
+        z-index: 1;
+        opacity: 0;
+        background:
+          repeating-linear-gradient(
+            116deg,
+            transparent 0 4px,
+            #8675500c 4px 5px
+          ),
+          linear-gradient(120deg, #fff9e7, #eadfc4);
+      }
+      .facet.reverse::before {
+        opacity: 1;
+      }
+      .facet::after {
+        z-index: 2;
+        background: #34444d;
+        opacity: var(--shade, 0);
+      }
+      .delivery-status:not(:empty) {
+        position: fixed;
+        z-index: 4;
+        bottom: max(18px, env(safe-area-inset-bottom));
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 8px 16px;
+        border-radius: 24px;
+        background: #fff9e9;
+        color: var(--ink);
+        box-shadow: 0 2px 10px #203c4824;
+        white-space: nowrap;
+        font-size: 14px;
+      }
+      @media (max-width: 480px) {
+        .letter {
+          padding: 28px 22px 24px;
+        }
+        .address {
+          gap: 16px;
+        }
+        .postage {
+          width: 52px;
+          height: 62px;
+        }
+        .fields {
+          margin-top: 18px;
+        }
+        .foot {
+          margin-top: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="desk">
+      <form class="letter" id="letter">
+        <header class="letter-head">
+          <div>
+            <h1>给风一封信</h1>
+            <time id="date"></time>
+          </div>
+          <div class="postage" aria-hidden="true">
+            <i class="postage-art"></i>
+          </div>
+        </header>
+        <div class="fields">
+          <div class="address">
+            <div>
+              <label for="recipient">收信人</label
+              ><input
+                id="recipient"
+                name="recipient"
+                placeholder="写给谁"
+                maxlength="32"
+                required
+              />
+            </div>
+            <div>
+              <label for="sender">署名</label
+              ><input
+                id="sender"
+                name="sender"
+                placeholder="你的名字（选填）"
+                maxlength="32"
+              />
+            </div>
+          </div>
+          <label class="message-label" for="message">正文</label>
+          <textarea
+            id="message"
+            name="message"
+            aria-describedby="count"
+            placeholder="把想说的话写在这里……"
+            maxlength="360"
+            required
+          ></textarea>
+        </div>
+        <div class="foot">
+          <span class="count" id="count">0 / 360</span
+          ><button class="send" type="submit">折好，放飞 ↗</button>
+        </div>
+      </form>
+      <section
+        class="receipt"
+        id="receipt"
+        hidden
+        aria-labelledby="receipt-title"
+      >
+        <h2 id="receipt-title" tabindex="-1">信笺已放飞</h2>
+        <p id="receipt-recipient"></p>
+        <button class="again" id="again" type="button">再写一封</button>
+      </section>
+    </main>
+    <div class="scene" id="scene" hidden inert aria-hidden="true">
+      <div class="model" id="model"></div>
+    </div>
+    <div class="delivery-status" id="announcement" role="status"></div>
+    <script>
+      const form = document.querySelector('#letter');
+      const recipient = form.elements.recipient;
+      const message = form.elements.message;
+      const count = document.querySelector('#count');
+      const scene = document.querySelector('#scene');
+      const model = document.querySelector('#model');
+      const receipt = document.querySelector('#receipt');
+      const announcement = document.querySelector('#announcement');
+      const minimize = matchMedia('(prefers-reduced-motion: reduce)');
+      const pi = Math.PI;
+      const angles = [pi / 4, pi / 8];
+      const wingAngle = pi / 22;
+      const clamp = (v) => Math.max(0, Math.min(1, v));
+      const ease = (v) => {
+        const p = clamp(v);
+        return p * p * (3 - 2 * p);
+      };
+      const ramp = (ms, a, b) => ease((ms - a) / (b - a));
+      const date = new Date();
+      document.querySelector('#date').textContent = new Intl.DateTimeFormat(
+        'zh-CN',
+        { year: 'numeric', month: 'long', day: 'numeric' },
+      ).format(date);
+      let state = 'writing';
+      let raf = 0;
+      let fixedShape = null;
+      let viewportChanged = false;
+      window.addEventListener('resize', () => {
+        viewportChanged = state === 'submitting';
+      });
+
+      // Coordinates are measured from the nose of the plane. Every hinge passes
+      // through that point. Rodrigues rotation keeps the panels rigid at a crease.
+      function rotate(point, axis, angle) {
+        if (!angle) return point;
+        const [x, y, z] = point;
+        const [u, v] = axis;
+        const c = Math.cos(angle),
+          s = Math.sin(angle),
+          dot = x * u + y * v;
+        return [
+          x * c + v * z * s + u * dot * (1 - c),
+          y * c - u * z * s + v * dot * (1 - c),
+          z * c + (u * y - v * x) * s,
+        ];
+      }
+      const axisFor = (side, angle) => [
+        side * Math.sin(angle),
+        Math.cos(angle),
+      ];
+      function folded(point, folds, amounts) {
+        for (let i = 0; i < folds.length; i++) {
+          const side = folds[i];
+          if (side)
+            point = rotate(
+              point,
+              axisFor(side, angles[i]),
+              -side * amounts[i][side < 0 ? 0 : 1],
+            );
+        }
+        return point;
+      }
+      const flatAngles = [
+        [pi, pi],
+        [pi, pi],
+      ];
+
+      // Split in original paper coordinates, but measure the next crease on the
+      // already-folded sheet. Thus each printed letter stays on its own panel.
+      function clip(points, measure, sign) {
+        const result = [];
+        for (let i = 0; i < points.length; i++) {
+          const a = points[i],
+            b = points[(i + 1) % points.length];
+          const da = sign * measure(a),
+            db = sign * measure(b);
+          if (da >= 0) result.push(a);
+          if ((da > 0 && db < 0) || (da < 0 && db > 0)) {
+            const u = da / (da - db);
+            result.push([
+              a[0] + (b[0] - a[0]) * u,
+              a[1] + (b[1] - a[1]) * u,
+              0,
+            ]);
+          }
+        }
+        return result;
+      }
+      function split(faces, measure, metadata) {
+        const pieces = [];
+        for (const face of faces)
+          for (const side of [-1, 1]) {
+            const poly = clip(face.poly, (p) => measure(p, face), side);
+            const area = poly.reduce((sum, p, i) => {
+              const q = poly[(i + 1) % poly.length];
+              return sum + p[0] * q[1] - p[1] * q[0];
+            }, 0);
+            if (Math.abs(area) > 0.1)
+              pieces.push({ ...face, poly, ...metadata(face, side) });
+          }
+        return pieces;
+      }
+
+      function makeFaces(w, h) {
+        const rectangle = [
+          [-w / 2, 0, 0],
+          [w / 2, 0, 0],
+          [w / 2, h, 0],
+          [-w / 2, h, 0],
+        ];
+        let faces = split(
+          [{ poly: rectangle, folds: [] }],
+          (p) => p[0],
+          (_, side) => ({ side }),
+        );
+        for (const angle of angles) {
+          faces = split(
+            faces,
+            (p, f) => {
+              const [x, y] = folded(p, f.folds, flatAngles);
+              return f.side * x - y * Math.tan(angle);
+            },
+            (f, sign) => ({ folds: [...f.folds, sign > 0 ? f.side : 0] }),
+          );
+        }
+        return split(
+          faces,
+          (p, f) => {
+            const [x, y] = folded(p, f.folds, flatAngles);
+            return f.side * x - y * Math.tan(wingAngle);
+          },
+          (_, sign) => ({ wing: sign > 0 }),
+        );
+      }
+
+      // Only the finished sheet is replicated. Capture native field metrics before
+      // hiding the form so the visible part of a scrolled message stays on the paper.
+      function snapshotLetter() {
+        const paper = document.createElement('div');
+        paper.className = 'letter';
+        for (const child of form.children) paper.append(child.cloneNode(true));
+        const fields = [...form.querySelectorAll('input, textarea')];
+        paper.querySelectorAll('input, textarea').forEach((clone, index) => {
+          const field = fields[index];
+          const multiline = field === message;
+          const css = getComputedStyle(field);
+          const view = document.createElement('div');
+          view.className = 'snapshot-field';
+          Object.assign(view.style, {
+            width: field.getBoundingClientRect().width + 'px',
+            height: field.offsetHeight + 'px',
+            marginTop: css.marginTop,
+            padding: css.padding,
+            border: css.border,
+            background: css.background,
+            boxShadow: css.boxShadow,
+            font: css.font,
+            color: field.value
+              ? css.color
+              : getComputedStyle(field, '::placeholder').color,
+          });
+          const ink = document.createElement('span');
+          ink.textContent = field.value || field.placeholder;
+          ink.style.whiteSpace = multiline ? 'pre-wrap' : 'pre';
+          ink.style.overflowWrap = multiline ? 'break-word' : 'normal';
+          const contentWidth =
+            field.clientWidth -
+            parseFloat(css.paddingLeft) -
+            parseFloat(css.paddingRight);
+          ink.style.width = contentWidth + 'px';
+          if (!multiline)
+            ink.style.lineHeight =
+              field.clientHeight -
+              parseFloat(css.paddingTop) -
+              parseFloat(css.paddingBottom) +
+              'px';
+          ink.style.transform = `translate(${-field.scrollLeft}px, ${-field.scrollTop}px)`;
+          view.append(ink);
+          clone.replaceWith(view);
+        });
+        const button = form.querySelector('.send');
+        const imprint = document.createElement('span');
+        imprint.className = 'send snapshot-button';
+        imprint.style.fontFamily = getComputedStyle(button).fontFamily;
+        imprint.textContent = button.textContent;
+        paper.querySelector('.send').replaceWith(imprint);
+        for (const node of paper.querySelectorAll('[id], [for]')) {
+          node.removeAttribute('id');
+          node.removeAttribute('for');
+        }
+        return paper;
+      }
+
+      function makeModel(w, h) {
+        const faces = makeFaces(w, h);
+        model.style.width = w + 'px';
+        model.style.height = h + 'px';
+        const fragment = document.createDocumentFragment();
+        const paper = snapshotLetter();
+        for (const face of faces) {
+          const panel = document.createElement('div');
+          panel.className = 'facet';
+          panel.style.clipPath =
+            'polygon(' +
+            face.poly.map((p) => p[0] + w / 2 + 'px ' + p[1] + 'px').join(',') +
+            ')';
+          panel.append(paper.cloneNode(true));
+          fragment.append(panel);
+          face.node = panel;
+          face.center = face.poly.reduce(
+            (sum, p) => [
+              sum[0] + p[0] / face.poly.length,
+              sum[1] + p[1] / face.poly.length,
+              0,
+            ],
+            [0, 0, 0],
+          );
+        }
+        model.replaceChildren(fragment);
+        return faces;
+      }
+
+      const flightStart = 2320;
+      const glideEnd = 6500;
+      const exitMs = 1050;
+      let acknowledged = false;
+
+      function simulateSubmission() {
+        return new Promise((resolve) => setTimeout(resolve, glideEnd));
+      }
+
+      function cubicFlight(start, first, second, end, t) {
+        const u = 1 - t;
+        const coordinate = (key) =>
+          u ** 3 * start[key] +
+          3 * u * u * t * first[key] +
+          3 * u * t * t * second[key] +
+          t ** 3 * end[key];
+        const tangent = (key) =>
+          u * u * (first[key] - start[key]) +
+          2 * u * t * (second[key] - first[key]) +
+          t * t * (end[key] - second[key]);
+        return {
+          x: coordinate('x'),
+          y: coordinate('y'),
+          dx: tangent('x'),
+          dy: tangent('y'),
+        };
+      }
+
+      function flightPose(ms, w, h, box) {
+        const paper = {
+          x: box.left + w / 2,
+          y: box.top + h / 2 - 12 * ramp(ms, 0, 370),
+        };
+        const foldedRoll =
+          0.04 * ramp(ms, 0, 370) + 0.97 * ramp(ms, 850, flightStart);
+        const scale =
+          1 - 0.23 * ramp(ms, 220, 1880) - 0.26 * ramp(ms, 1590, 2330);
+        if (ms <= flightStart)
+          return { ...paper, roll: foldedRoll, scale, bank: 1 };
+
+        const glideMs = glideEnd - flightStart;
+        const rise = Math.min(innerHeight * 0.24, innerWidth * 0.23, 210);
+        const reach = innerWidth * 0.84 - paper.x;
+        const departure = { x: paper.x + reach, y: paper.y - rise };
+        const lift = { x: paper.x + reach * 0.62, y: paper.y - rise * 0.31 };
+        const distantScale = Math.min(
+          0.16,
+          Math.min(innerWidth, innerHeight) / (h * 5),
+        );
+
+        if (ms <= glideEnd) {
+          const t = clamp((ms - flightStart) / glideMs);
+          const pose = cubicFlight(
+            paper,
+            {
+              x: paper.x + reach * 0.28,
+              y: paper.y + Math.min(innerWidth * 0.075, 44),
+            },
+            lift,
+            departure,
+            t * t * (2 - t),
+          );
+          const heading = Math.atan2(pose.dy, pose.dx) + pi / 2;
+          return {
+            x: pose.x,
+            y: pose.y,
+            roll: foldedRoll + (heading - foldedRoll) * ramp(t, 0, 0.23),
+            scale: scale + (distantScale - scale) * ease(t),
+            bank: 1 - 0.085 * Math.sin(pi * t) ** 2,
+          };
+        }
+
+        // Carry the glide's tangent and speed into the exit curve.
+        const t = clamp((ms - glideEnd) / exitMs);
+        const end = { x: innerWidth + w * 0.22, y: -h * 0.15 };
+        const pose = cubicFlight(
+          departure,
+          {
+            x: departure.x + ((departure.x - lift.x) * exitMs) / glideMs,
+            y: departure.y + ((departure.y - lift.y) * exitMs) / glideMs,
+          },
+          { x: end.x - innerWidth * 0.16, y: end.y + innerHeight * 0.1 },
+          end,
+          t,
+        );
+        return {
+          x: pose.x,
+          y: pose.y,
+          roll: Math.atan2(pose.dy, pose.dx) + pi / 2,
+          scale: distantScale * (1 - 0.58 * ease(t)),
+          bank: 1,
+        };
+      }
+
+      function drawFrame(ms, faces, w, h, box) {
+        const corners = [ramp(ms, 120, 890) * pi, ramp(ms, 210, 970) * pi];
+        const narrow = [ramp(ms, 870, 1550) * pi, ramp(ms, 945, 1610) * pi];
+        const spine = ramp(ms, 1440, 2010);
+        const wings = ramp(ms, 1590, 2180);
+        const tilt = ramp(ms, 100, 2120);
+        const pitch = -0.26 * tilt - 0.24 * spine;
+        const pose = flightPose(ms, w, h, box);
+        model.style.transform = `translate(${pose.x}px, ${pose.y}px) rotate(${pose.roll}rad) scale(${pose.scale}, ${pose.scale * pose.bank})`;
+        if (faces === fixedShape) return;
+        if (ms >= 2180) fixedShape = faces;
+        const cosPitch = Math.cos(pitch);
+        const sinPitch = Math.sin(pitch);
+
+        for (const face of faces) {
+          function project(p) {
+            let q = folded(p, face.folds, [corners, narrow]);
+            if (face.wing)
+              q = rotate(
+                q,
+                axisFor(face.side, wingAngle),
+                face.side * wings * 1.39,
+              );
+            q = rotate(q, [0, 1], -face.side * spine * 1.21);
+            const x = q[0],
+              y = q[1] - h * 0.5;
+            return [
+              x,
+              y * cosPitch - q[2] * sinPitch,
+              y * sinPitch + q[2] * cosPitch,
+            ];
+          }
+          const origin = project([-w / 2, 0, 0]),
+            right = project([1 - w / 2, 0, 0]),
+            down = project([-w / 2, 1, 0]);
+          const a = right[0] - origin[0],
+            b = right[1] - origin[1],
+            c = down[0] - origin[0],
+            d = down[1] - origin[1];
+          const reverse = a * d - b * c < 0;
+          face.node.classList.toggle('reverse', reverse);
+          face.node.style.transform = `matrix(${a},${b},${c},${d},${origin[0]},${origin[1]})`;
+          const normal = Math.min(1, Math.abs(a * d - b * c));
+          const sideTone =
+            spine * (face.wing ? (face.side > 0 ? 0.11 : 0.025) : 0.24);
+          face.node.style.setProperty(
+            '--shade',
+            Math.min(0.38, (1 - normal) * 0.27 + sideTone).toFixed(3),
+          );
+          face.node.style.zIndex = String(
+            Math.round(project(face.center)[2] * 12) + 10000,
+          );
+        }
+      }
+
+      function finish() {
+        if (state !== 'submitting') return;
+        cancelAnimationFrame(raf);
+        raf = 0;
+        state = 'landed';
+        scene.hidden = true;
+        model.replaceChildren();
+        fixedShape = null;
+        document.querySelector('#receipt-recipient').textContent =
+          '写给 ' + recipient.value.trim();
+        form.hidden = true;
+        receipt.hidden = false;
+        announcement.textContent = '';
+        document.querySelector('#receipt-title').focus({ preventScroll: true });
+      }
+      form.addEventListener('input', (event) => {
+        if (event.target === message)
+          count.textContent = message.value.length + ' / ' + message.maxLength;
+        event.target.setCustomValidity('');
+      });
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (state !== 'writing') return;
+        for (const field of [recipient, message]) {
+          field.setCustomValidity(
+            field.value.trim()
+              ? ''
+              : '请填写' + (field === recipient ? '收信人' : '正文') + '。',
+          );
+        }
+        if (!form.reportValidity()) return;
+        state = 'submitting';
+        acknowledged = false;
+        form.inert = true;
+        announcement.textContent = '正在提交信笺…';
+        simulateSubmission().then(() => {
+          acknowledged = true;
+          if (minimize.matches || scene.hidden) finish();
+        });
+        if (minimize.matches) return;
+        viewportChanged = false;
+        let box = form.getBoundingClientRect();
+        let w = box.width,
+          h = box.height;
+        scene.hidden = false;
+        let faces = makeModel(w, h);
+        drawFrame(0, faces, w, h, box);
+        form.style.visibility = 'hidden';
+        let previous = performance.now();
+        let ms = 0;
+        function tick(now) {
+          // Keep the visible flight intact if the frame clock stalls.
+          ms += Math.min(64, Math.max(0, now - previous));
+          previous = now;
+          if (!acknowledged) ms = Math.min(ms, glideEnd);
+          if (
+            ms > glideEnd &&
+            announcement.textContent !== '提交完成，正在飞出…'
+          )
+            announcement.textContent = '提交完成，正在飞出…';
+          if (ms >= glideEnd + exitMs) {
+            finish();
+            return;
+          }
+          if (viewportChanged) {
+            viewportChanged = false;
+            box = form.getBoundingClientRect();
+            if (ms < 2180 && (box.width !== w || box.height !== h)) {
+              w = box.width;
+              h = box.height;
+              faces = makeModel(w, h);
+            }
+          }
+          drawFrame(ms, faces, w, h, box);
+          raf = requestAnimationFrame(tick);
+        }
+        raf = requestAnimationFrame(tick);
+      });
+      minimize.addEventListener('change', () => {
+        if (!minimize.matches || state !== 'submitting') return;
+        cancelAnimationFrame(raf);
+        scene.hidden = true;
+        form.style.visibility = '';
+        if (acknowledged) finish();
+      });
+      document.querySelector('#again').addEventListener('click', () => {
+        state = 'writing';
+        receipt.hidden = true;
+        form.reset();
+        form.hidden = false;
+        form.inert = false;
+        form.style.visibility = '';
+        recipient.setCustomValidity('');
+        message.setCustomValidity('');
+        count.textContent = '0 / ' + message.maxLength;
+        recipient.focus({ preventScroll: true });
+      });
+    </script>
+  </body>
+</html>
