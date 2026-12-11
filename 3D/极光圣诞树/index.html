@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#061222" />
+    <title>极光圣诞夜</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="assets/three.min.js"></script>
+    <script defer src="scene.js"></script>
+  </head>
+  <body>
+    <main id="winter">
+      <canvas id="sky" aria-hidden="true"></canvas>
+      <canvas id="land" aria-hidden="true"></canvas>
+      <div
+        id="stage"
+        tabindex="0"
+        role="group"
+        aria-label="圣诞树三维场景，按回车或空格让树爆开"
+        aria-describedby="hint"
+        aria-keyshortcuts="Enter Space"
+      ></div>
+      <div id="photos" aria-label="冬夜明信片"></div>
+      <header>
+        <div class="eyebrow">✦ &nbsp; AURORA NOËL</div>
+        <h1>Merry<br /><em>Christmas.</em></h1>
+        <p>极光圣诞夜</p>
+      </header>
+      <footer>
+        <p id="hint">
+          点击圣诞树让它爆开 · <span class="desktop-hint">拖动旋转 · 滚轮缩放</span
+          ><span class="touch-hint">滑动旋转 · 双指缩放</span>
+        </p>
+        <button id="replay" type="button">重播流光</button>
+      </footer>
+      <p id="fallback" role="status" hidden>三维场景加载失败，请在支持 WebGL 的浏览器中打开。</p>
+    </main>
+    <dialog id="postcard" aria-label="雪景照片">
+      <button class="close" aria-label="关闭明信片" type="button"></button>
+      <img alt="" />
+    </dialog>
+  </body>
+</html>
