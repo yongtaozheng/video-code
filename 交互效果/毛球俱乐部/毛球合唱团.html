@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#fff8ec" />
+    <title>毛球合唱团 · Fuzz Club</title>
+    <link rel="icon" type="image/svg+xml" href="fuzz.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="sound.js"></script>
+    <script defer src="faces.js"></script>
+    <script defer src="choir.js"></script>
+    <link rel="stylesheet" href="recital.css" />
+    <script defer src="recital-song.js"></script>
+    <script defer src="recital-covers.js"></script>
+    <script defer src="recital.js"></script>
+    <script defer src="lettering.js"></script>
+    <script defer src="club.js"></script>
+  </head>
+  <body class="recital" data-scene="choir">
+    <div id="sky" aria-hidden="true"></div>
+    <svg hidden aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <symbol id="i-volume" viewBox="0 0 24 24">
+          <path
+            d="M11.5 4.5 6.4 8.3H4A1.5 1.5 0 0 0 2.5 9.8v4.4A1.5 1.5 0 0 0 4 15.7h2.4l5.1 3.8V4.5Z"
+          />
+          <path d="M15.4 8.3a5.6 5.6 0 0 1 0 7.4M18.4 5.1a9.8 9.8 0 0 1 0 13.8" />
+        </symbol>
+        <symbol id="i-quiet" viewBox="0 0 24 24">
+          <path
+            d="M11.5 4.5 6.4 8.3H4A1.5 1.5 0 0 0 2.5 9.8v4.4A1.5 1.5 0 0 0 4 15.7h2.4l5.1 3.8V4.5ZM16 9.5l5 5m0-5-5 5"
+          />
+        </symbol>
+        <symbol id="i-reset" viewBox="0 0 24 24">
+          <path d="M4.1 9.2A8.2 8.2 0 1 1 4 14.5M3.9 4.1v5.4h5.4" />
+        </symbol>
+        <symbol id="i-full" viewBox="0 0 24 24">
+          <path d="M4 9V5Q4 4 5 4H9M15 4h4q1 0 1 1v4M4 15v4q0 1 1 1H9m6 0h4q1 0 1-1v-4" />
+        </symbol>
+        <symbol id="i-exit" viewBox="0 0 24 24">
+          <path d="M4 9H9V4M15 4V9H20M4 15H9V20M15 20V15H20" />
+        </symbol>
+        <symbol id="i-board" viewBox="0 0 24 24">
+          <rect x="1.5" y="5" width="21" height="14" rx="3" stroke-width="1.9" />
+          <path
+            d="M5.5 9H5.6M9.8 9h.1m4.2 0h.1m4.2 0h.1M5.5 12.2H5.6m4.2 0h.1m4.2 0h.1m4.2 0h.1M8 15.55h8"
+          />
+        </symbol>
+        <symbol id="i-play" viewBox="0 0 24 24">
+          <path
+            d="M6 5.4Q6 2.1 9.2 3.95L20 10.5Q22.4 12 20 13.5L9.2 20.05Q6 21.9 6 18.6Z"
+            fill="currentColor"
+            stroke="none"
+          />
+        </symbol>
+        <symbol id="i-step" viewBox="0 0 24 24">
+          <path
+            d="M5 5.6Q5 3.4 7 4.8l8.5 6.1q1.6 1.1 0 2.2L7 19.2q-2 1.4-2-.8Z"
+            fill="currentColor"
+            stroke="none"
+          />
+          <path d="M19 5.7v12.6" stroke-width="2.8" />
+        </symbol>
+        <symbol id="i-pause" viewBox="0 0 24 24">
+          <path d="M8 5v14M16 5v14" stroke-width="4.6" />
+        </symbol>
+      </defs>
+    </svg>
+    <header>
+      <div class="logo" aria-label="毛球俱乐部 Fuzz Club">
+        <img src="fuzz.svg" alt="" />
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 156 40"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="6.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <g transform="translate(4 4) skewX(-6)">
+            <path
+              d="M5 27V5Q5 4 7 4H19M5 15H16M25 12V21Q25 28 30.5 27Q36 26 36 19V12M36 19V27M45 12H56L44 27H56M65 12H76L64 27H76"
+            />
+            <path
+              d="M104 7C99-1 87 4 87 16C87 28 99 31 104 24M113 3V27M122 12V21Q122 28 127.5 27Q133 26 133 19V12M133 19V27M142 3V27M142 19.5A6.5 7.8 0 1 1 155 19.5A6.5 7.8 0 1 1 142 19.5"
+            />
+          </g>
+        </svg>
+      </div>
+      <div class="tools">
+        <button id="configure" aria-haspopup="dialog" aria-label="键位设置" title="键位设置">
+          <svg aria-hidden="true"><use href="#i-board" /></svg><span>键位设置</span>
+        </button>
+        <button id="sound" title="静音" aria-label="静音" aria-pressed="false">
+          <svg aria-hidden="true"><use href="#i-volume" /></svg>
+        </button>
+        <button id="full" title="全屏" aria-label="全屏">
+          <svg aria-hidden="true"><use href="#i-full" /></svg>
+        </button>
+      </div>
+    </header>
+    <main>
+      <div class="intro" aria-live="polite">
+        <div class="title">
+          <svg class="decor left" viewBox="0 0 100 90" aria-hidden="true">
+            <path d="M14 57Q16 71 28 72Q16 75 14 87Q11 75 0 72Q12 70 14 57" fill="#ffb61d" />
+            <circle cx="10" cy="24" r="4.5" fill="#a991ff" />
+            <g class="motif music" fill="#ff7147" transform="rotate(-16 54 40)">
+              <ellipse cx="43" cy="56" rx="13" ry="10" />
+              <path d="M48 55V18Q48 11 54 14C64 19 82 26 75 43Q61 31 56 32V56Z" />
+            </g>
+          </svg>
+          <h1>毛球合唱团</h1>
+          <svg class="decor right" viewBox="0 0 100 90" aria-hidden="true">
+            <path
+              transform="translate(11 -3)"
+              d="M78 1Q80 13 92 16Q80 18 78 31Q75 18 63 16Q75 13 78 1"
+              fill="#ffc01e"
+            />
+            <circle cx="92" cy="70" r="4.6" fill="#ff8056" />
+            <g class="motif music" fill="#4489f7" transform="rotate(14 43 45)">
+              <ellipse cx="27" cy="65" rx="12" ry="9.5" />
+              <ellipse cx="60" cy="55" rx="12" ry="9.5" />
+              <path d="M31 65V31Q31 27 35 26L67 16Q72 14 72 20V55H64V34L39 42V65Z" />
+            </g>
+          </svg>
+        </div>
+        <p id="hint"></p>
+        <div id="phrase" hidden aria-label="跟弹提示" aria-live="off"></div>
+      </div>
+      <div id="stage" role="group" aria-labelledby="hint">
+        <canvas aria-hidden="true"></canvas>
+        <div class="keys" aria-label="琴键">
+          <button>A</button><button>S</button><button>D</button><button>F</button><button>G</button
+          ><button>H</button><button>J</button>
+        </div>
+      </div>
+    </main>
+    <section class="player" aria-label="歌曲播放器">
+      <button
+        type="button"
+        class="cover"
+        aria-label="打开歌单"
+        aria-haspopup="dialog"
+        aria-controls="songbook"
+      ></button>
+      <div class="track">
+        <button id="choose" aria-haspopup="dialog" aria-controls="songbook">
+          <strong id="song-title" aria-live="polite"></strong>
+          <span
+            >选歌<svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 6l5 5 5-5" /></svg
+          ></span>
+        </button>
+        <time id="clock"></time>
+        <input type="range" id="seek" min="0" step=".01" value="0" aria-label="演唱进度" />
+      </div>
+      <button id="reset" aria-label="回到开头" title="回到开头">
+        <svg aria-hidden="true"><use href="#i-reset" /></svg>
+      </button>
+      <button id="prev" aria-label="上一首" title="上一首">
+        <svg aria-hidden="true"><use href="#i-step" /></svg>
+      </button>
+      <button id="sing">
+        <svg aria-hidden="true"><use href="#i-play" /></svg><span>开始演唱</span>
+      </button>
+      <button id="next" aria-label="下一首" title="下一首">
+        <svg aria-hidden="true"><use href="#i-step" /></svg>
+      </button>
+    </section>
+    <dialog id="songbook" aria-labelledby="songbook-title">
+      <div class="dialog-title">
+        <h2 id="songbook-title">合唱歌单</h2>
+        <button id="close-list" aria-label="关闭歌单">
+          <svg viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18" /></svg>
+        </button>
+      </div>
+      <div id="songs"></div>
+    </dialog>
+    <dialog id="bindings" aria-labelledby="settings-title">
+      <div class="dialog-title">
+        <h2 id="settings-title">键位设置</h2>
+        <button id="dismiss" aria-label="关闭">
+          <svg viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18" /></svg>
+        </button>
+      </div>
+      <p>先选一只毛球，再按键盘或点选下方按键。</p>
+      <div id="slots" role="group" aria-label="选择毛球"></div>
+      <div id="board" role="group" aria-label="选择按键"></div>
+      <p id="feedback" role="status"></p>
+      <div class="actions">
+        <button id="restore">恢复默认</button><button id="save">保存键位</button>
+      </div>
+    </dialog>
+    <div role="status" id="notice"></div>
+  </body>
+</html>
