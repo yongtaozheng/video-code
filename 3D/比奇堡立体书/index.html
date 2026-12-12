@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#123755" />
+    <title>比奇堡立体书</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="../花溪小院/assets/three.min.js"></script>
+    <script defer src="characters.js"></script>
+    <script defer src="book.js"></script>
+  </head>
+  <body>
+    <main class="atlas">
+      <header class="masthead">
+        <div class="imprint">
+          <span aria-hidden="true">✿</span> 比奇堡立体书
+        </div>
+        <div class="edition">BIKINI BOTTOM POP-UP BOOK</div>
+      </header>
+      <section class="spread" aria-label="立体书">
+        <div class="heading" aria-live="polite">
+          <div class="chapter" id="chapter">第一章 · 菠萝屋</div>
+          <h1 id="title">比奇堡的一天</h1>
+          <p id="subtitle">A Day in Bikini Bottom</p>
+        </div>
+        <div class="stage" id="stage" aria-describedby="gesture"></div>
+        <div class="scene-actions">
+          <span id="gesture">点人物互动 · 拖页角翻页 · 拖中间旋转</span>
+          <div class="action-buttons">
+            <button id="sponge" type="button">海绵宝宝挥手</button>
+            <button id="patrick" type="button">派大星蹦两下</button>
+            <button id="hotspot" type="button" aria-pressed="false">
+              点亮菠萝屋
+            </button>
+          </div>
+        </div>
+        <p class="fallback" id="fallback" hidden>
+          当前浏览器无法启动 WebGL，立体场景需要支持 WebGL 的浏览器。
+        </p>
+      </section>
+      <footer class="folio">
+        <p id="caption">海绵宝宝在菠萝屋门口遇见了派大星。</p>
+        <nav aria-label="翻页">
+          <button id="prev" type="button" aria-label="上一页" disabled>
+            ←
+          </button>
+          <output id="page">01 <span>/</span> 10</output>
+          <button id="next" type="button" aria-label="下一页">→</button>
+        </nav>
+      </footer>
+    </main>
+  </body>
+</html>
