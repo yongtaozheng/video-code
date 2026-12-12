@@ -1,0 +1,31 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #070d20;
+  color: #fce9c1;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: fixed;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  outline-offset: -3px;
+}
+canvas:focus-visible {
+  outline: 2px solid #ffda86;
+}
+canvas:active {
+  cursor: grabbing;
+}
+p {
+  position: fixed;
+  inset: 45% 12% auto;
+  text-align: center;
+  line-height: 1.8;
+}
