@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#fff8ec" />
+    <title>毛球俱乐部 · Fuzz Club</title>
+    <link rel="icon" type="image/svg+xml" href="fuzz.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="sound.js"></script>
+    <script defer src="faces.js"></script>
+    <script defer src="choir.js"></script>
+    <script defer src="bounce.js"></script>
+    <script defer src="bubbles.js"></script>
+    <script defer src="lettering.js"></script>
+    <script defer src="club.js"></script>
+  </head>
+  <body data-scene="choir">
+    <svg hidden aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <symbol id="i-volume" viewBox="0 0 24 24">
+          <path
+            d="M11.5 4.5 6.4 8.3H4A1.5 1.5 0 0 0 2.5 9.8v4.4A1.5 1.5 0 0 0 4 15.7h2.4l5.1 3.8V4.5Z"
+          />
+          <path
+            d="M15.4 8.3a5.6 5.6 0 0 1 0 7.4M18.4 5.1a9.8 9.8 0 0 1 0 13.8"
+          />
+        </symbol>
+        <symbol id="i-quiet" viewBox="0 0 24 24">
+          <path
+            d="M11.5 4.5 6.4 8.3H4A1.5 1.5 0 0 0 2.5 9.8v4.4A1.5 1.5 0 0 0 4 15.7h2.4l5.1 3.8V4.5ZM16 9.5l5 5m0-5-5 5"
+          />
+        </symbol>
+        <symbol id="i-reset" viewBox="0 0 24 24">
+          <path d="M4.1 9.2A8.2 8.2 0 1 1 4 14.5M3.9 4.1v5.4h5.4" />
+        </symbol>
+        <symbol id="i-full" viewBox="0 0 24 24">
+          <path
+            d="M4 9V5Q4 4 5 4H9M15 4h4q1 0 1 1v4M4 15v4q0 1 1 1H9m6 0h4q1 0 1-1v-4"
+          />
+        </symbol>
+        <symbol id="i-exit" viewBox="0 0 24 24">
+          <path d="M4 9H9V4M15 4V9H20M4 15H9V20M15 20V15H20" />
+        </symbol>
+        <symbol id="i-choir" viewBox="0 0 24 24">
+          <path d="M8.8 16.5V6.2L20.5 3.4v10.7M9 9.6l11-2.7" />
+          <g fill="currentColor" stroke="none">
+            <ellipse
+              cx="5.7"
+              cy="17.7"
+              rx="4.2"
+              ry="3.2"
+              transform="rotate(-19 5.7 17.7)"
+            />
+            <ellipse
+              cx="17.4"
+              cy="15.2"
+              rx="4.2"
+              ry="3.2"
+              transform="rotate(-19 17.4 15.2)"
+            />
+          </g>
+        </symbol>
+        <symbol id="i-bounce" viewBox="0 0 24 24">
+          <circle cx="12.7" cy="8.2" r="5.2" />
+          <path
+            d="M10.6 7.8a2.7 2.7 0 0 1 1.9-1.9M3 17.8Q12 22.2 21 17.8M3 16v3.6M21 16v3.6"
+          />
+        </symbol>
+        <symbol id="i-bubbles" viewBox="0 0 24 24">
+          <circle cx="9" cy="14.2" r="6.5" />
+          <circle cx="17.1" cy="5.7" r="3.2" />
+          <path d="M5.9 14.1a3.7 3.7 0 0 1 2.8-3.2" />
+          <circle cx="20" cy="15" r="1" fill="currentColor" />
+        </symbol>
+      </defs>
+    </svg>
+    <header>
+      <div class="logo" aria-label="毛球俱乐部 Fuzz Club">
+        <img src="fuzz.svg" alt="" />
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 156 40"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="6.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <g transform="translate(4 4) skewX(-6)">
+            <path
+              d="M5 27V5Q5 4 7 4H19M5 15H16M25 12V21Q25 28 30.5 27Q36 26 36 19V12M36 19V27M45 12H56L44 27H56M65 12H76L64 27H76"
+            />
+            <path
+              d="M104 7C99-1 87 4 87 16C87 28 99 31 104 24M113 3V27M122 12V21Q122 28 127.5 27Q133 26 133 19V12M133 19V27M142 3V27M142 19.5A6.5 7.8 0 1 1 155 19.5A6.5 7.8 0 1 1 142 19.5"
+            />
+          </g>
+        </svg>
+      </div>
+      <div class="tools">
+        <button id="sound" title="静音" aria-label="静音" aria-pressed="false">
+          <svg aria-hidden="true"><use href="#i-volume" /></svg>
+        </button>
+        <button id="reset" title="重新开始" aria-label="重新开始">
+          <svg aria-hidden="true"><use href="#i-reset" /></svg>
+        </button>
+        <button id="full" title="全屏" aria-label="全屏">
+          <svg aria-hidden="true"><use href="#i-full" /></svg>
+        </button>
+      </div>
+    </header>
+    <main>
+      <div class="intro" aria-live="polite">
+        <div class="title">
+          <svg class="decor left" viewBox="0 0 100 90" aria-hidden="true">
+            <path
+              d="M14 57Q16 71 28 72Q16 75 14 87Q11 75 0 72Q12 70 14 57"
+              fill="#ffb61d"
+            />
+            <circle cx="10" cy="24" r="4.5" fill="#a991ff" />
+            <g class="motif music" fill="#ff7147" transform="rotate(-16 54 40)">
+              <ellipse cx="43" cy="56" rx="13" ry="10" />
+              <path
+                d="M48 55V18Q48 11 54 14C64 19 82 26 75 43Q61 31 56 32V56Z"
+              />
+            </g>
+            <g
+              class="motif jump"
+              stroke="#4187ff"
+              transform="rotate(-28 45 45)"
+              stroke-width="6"
+              stroke-linecap="round"
+            >
+              <circle cx="58" cy="22" r="15" fill="#4187ff" />
+              <path d="M50 50v13m17-14v25" />
+            </g>
+            <g class="motif foam">
+              <circle cx="52" cy="39" r="22" fill="#b691ff" />
+              <path
+                d="M39 40Q39 29 49 27"
+                fill="none"
+                stroke="white"
+                stroke-width="5"
+                stroke-linecap="round"
+              />
+            </g>
+          </svg>
+          <h1>毛球合唱团</h1>
+          <svg class="decor right" viewBox="0 0 100 90" aria-hidden="true">
+            <path
+              transform="translate(11 -3)"
+              d="M78 1Q80 13 92 16Q80 18 78 31Q75 18 63 16Q75 13 78 1"
+              fill="#ffc01e"
+            />
+            <circle cx="92" cy="70" r="4.6" fill="#ff8056" />
+            <g class="motif music" fill="#4489f7" transform="rotate(14 43 45)">
+              <ellipse cx="27" cy="65" rx="12" ry="9.5" />
+              <ellipse cx="60" cy="55" rx="12" ry="9.5" />
+              <path
+                d="M31 65V31Q31 27 35 26L67 16Q72 14 72 20V55H64V34L39 42V65Z"
+              />
+            </g>
+            <g
+              class="motif jump"
+              stroke="#ff794a"
+              stroke-width="7"
+              fill="none"
+              stroke-linecap="round"
+            >
+              <path d="M21 39 38 19M35 53 63 41M39 69 57 71" />
+            </g>
+            <g class="motif foam">
+              <circle cx="39" cy="49" r="21" fill="#52adff" />
+              <circle cx="66" cy="62" r="10" fill="#ff99c5" />
+              <path
+                d="M27 49Q27 39 36 38"
+                fill="none"
+                stroke="white"
+                stroke-width="5"
+                stroke-linecap="round"
+              />
+            </g>
+          </svg>
+        </div>
+        <p id="hint"></p>
+      </div>
+      <div id="stage" role="group" aria-labelledby="hint">
+        <canvas aria-hidden="true"></canvas>
+        <div class="keys" aria-label="琴键">
+          <button aria-label="蓝色毛球，哆，按键 1">1</button>
+          <button aria-label="橙色毛球，来，按键 2">2</button>
+          <button aria-label="绿色毛球，咪，按键 3">3</button>
+          <button aria-label="紫色毛球，嗦，按键 4">4</button>
+          <button aria-label="黄色毛球，啦，按键 5">5</button>
+        </div>
+      </div>
+    </main>
+    <nav aria-label="选择玩法">
+      <span class="selection"></span>
+      <button aria-pressed="true">
+        <svg aria-hidden="true"><use href="#i-choir" /></svg>合唱团
+      </button>
+      <button aria-pressed="false">
+        <svg aria-hidden="true"><use href="#i-bounce" /></svg>弹跳乐园
+      </button>
+      <button aria-pressed="false">
+        <svg aria-hidden="true"><use href="#i-bubbles" /></svg>泡泡派对
+      </button>
+    </nav>
+  </body>
+</html>
