@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#e9e2cb" />
+    <title>海边的晾盐小院</title>
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <main
+      id="courtyard"
+      aria-label="手绘海边盐院，可以划过盐池、拖动玻璃浮球、轻触布帘"
+    >
+      <div id="stage">
+        <img id="fallback" alt="白墙蓝窗的小院、浅青盐池与平静的海" /><canvas
+          id="scene"
+          aria-label="流动的盐池、随风摆动的浮球与布帘"
+        ></canvas>
+      </div>
+    </main>
+    <header>
+      <span>一 点 海 风 · 一 点 闲 暇</span>
+      <h1>海边的晾盐小院</h1>
+    </header>
+    <div class="moment" aria-live="polite">
+      <i></i><span id="weather">海风轻轻</span>
+    </div>
+    <div id="hint">划过水面，或者轻拨一枚玻璃浮球。</div>
+    <nav class="controls" aria-label="小院交互">
+      <button id="water">
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M2 17q3-3 6 0t6 0 8 0M5 12q3-2 6 0t7 0M12 2c0 4-4 5-4 8a4 4 0 0 0 8 0c0-3-4-4-4-8Z"
+          /></svg
+        ><span>拨水</span>
+      </button>
+      <button id="float">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 1v5M8 6h8" />
+          <circle cx="12" cy="14" r="7" />
+          <path d="m7 10 10 8M7 18l10-8M12 7v14" /></svg
+        ><span>轻拨</span>
+      </button>
+      <button id="wind" aria-pressed="false">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 7h12q5-1 2-4M3 12h16q5 2 0 5M3 17h6q4 1 1 4" /></svg
+        ><span>海风</span>
+      </button>
+      <b></b>
+      <button
+        id="sound"
+        class="icon-only"
+        aria-label="开启海浪与玻璃轻响"
+        aria-pressed="false"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="m11 5-5 4H3v6h3l5 4ZM15 8q5 4 0 8M18 5q8 7 0 14" />
+        </svg>
+      </button>
+      <button
+        id="pause"
+        class="icon-only"
+        aria-label="暂停小院"
+        aria-pressed="false"
+      >
+        <svg viewBox="0 0 24 24">
+          <path id="pause-icon" d="M8 5v14M16 5v14" />
+        </svg>
+      </button>
+    </nav>
+    <div id="loading">
+      <div class="loader-mark">≈</div>
+      <span>海风正经过小院</span>
+      <p id="load-note"></p>
+    </div>
+    <div
+      id="announcement"
+      role="status"
+      aria-live="polite"
+      class="sr-only"
+    ></div>
+    <script src="assets/three.min.js"></script>
+    <script src="assets/art.js"></script>
+    <script src="assets/boat.js"></script>
+    <script src="assets/courtyard.js"></script>
+  </body>
+</html>

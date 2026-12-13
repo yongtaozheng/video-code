@@ -1,0 +1,2664 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#17251f" />
+    <title>山河行旅 · 地图旅行相册</title>
+    <style>
+      :root {
+        --ink: #20251f;
+        --ink-soft: #55584d;
+        --paper: #eee4ce;
+        --paper-light: #f8f1df;
+        --paper-deep: #d4c6a7;
+        --vermillion: #b84932;
+        --vermillion-dark: #7f2c22;
+        --moss: #354c3d;
+        --moss-dark: #17251f;
+        --gold: #c59a54;
+        --blue: #668483;
+        --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+        --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+        --sprite: url("./assets/china-travel-contact-sheet.png");
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100%;
+        min-height: 100%;
+        margin: 0;
+      }
+
+      body {
+        display: grid;
+        place-items: center;
+        color: var(--ink);
+        background:
+          radial-gradient(
+            circle at 18% 15%,
+            rgba(190, 146, 80, 0.16),
+            transparent 34%
+          ),
+          radial-gradient(
+            circle at 82% 84%,
+            rgba(80, 114, 99, 0.22),
+            transparent 38%
+          ),
+          #101813;
+        font-family:
+          "Avenir Next", "Futura", "PingFang SC", "Microsoft YaHei", sans-serif;
+        overflow: hidden;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        opacity: 0.2;
+        pointer-events: none;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+        mix-blend-mode: soft-light;
+      }
+
+      button {
+        border: 0;
+        padding: 0;
+        color: inherit;
+        background: none;
+        font: inherit;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      button:focus-visible {
+        outline: 2px solid var(--vermillion);
+        outline-offset: 3px;
+      }
+
+      .desktop-note {
+        position: fixed;
+        left: max(24px, calc(50vw - 500px));
+        top: 50%;
+        width: 230px;
+        color: rgba(246, 238, 216, 0.72);
+        transform: translateY(-50%);
+      }
+
+      .desktop-note .seal {
+        width: 46px;
+        height: 46px;
+        margin-bottom: 24px;
+        display: grid;
+        place-items: center;
+        border: 1px solid rgba(222, 176, 107, 0.56);
+        border-radius: 50%;
+        color: #ddb578;
+        font-family: "Songti SC", "STSong", serif;
+        font-size: 19px;
+      }
+
+      .desktop-note h1 {
+        margin: 0 0 14px;
+        color: #f0e6cf;
+        font-family: "Songti SC", "STSong", serif;
+        font-size: clamp(34px, 4vw, 58px);
+        font-weight: 500;
+        letter-spacing: 0.12em;
+        line-height: 1.1;
+        writing-mode: vertical-rl;
+      }
+
+      .desktop-note p {
+        margin: 0;
+        max-width: 190px;
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        line-height: 1.9;
+      }
+
+      .phone-shell {
+        position: relative;
+        width: min(430px, 100vw);
+        height: min(900px, 96dvh);
+        overflow: hidden;
+        border: 1px solid rgba(245, 235, 208, 0.2);
+        border-radius: 38px;
+        background: var(--paper);
+        box-shadow:
+          0 42px 110px rgba(0, 0, 0, 0.48),
+          0 0 0 7px rgba(238, 228, 206, 0.035);
+        isolation: isolate;
+      }
+
+      .phone-shell::after {
+        content: "";
+        position: absolute;
+        z-index: 100;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        opacity: 0.18;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E");
+        mix-blend-mode: multiply;
+      }
+
+      .screen {
+        position: absolute;
+        inset: 0;
+      }
+
+      .map-screen {
+        z-index: 1;
+        overflow: hidden;
+        background:
+          linear-gradient(rgba(242, 233, 211, 0.3), rgba(242, 233, 211, 0.3)),
+          repeating-linear-gradient(
+            0deg,
+            transparent 0 27px,
+            rgba(72, 80, 67, 0.045) 28px
+          ),
+          var(--paper);
+        transition: opacity 320ms ease;
+      }
+
+      .map-screen[aria-hidden="true"] {
+        pointer-events: none;
+      }
+
+      .map-screen.is-muted {
+        opacity: 0;
+      }
+
+      .map-header {
+        position: relative;
+        z-index: 15;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        padding: calc(21px + env(safe-area-inset-top)) 22px 0;
+      }
+
+      .brand-kicker,
+      .eyebrow {
+        margin: 0 0 5px;
+        color: var(--vermillion);
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+      }
+
+      .map-header h2 {
+        margin: 0;
+        font-family: "Songti SC", "STSong", serif;
+        font-size: 25px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+      }
+
+      .trip-stamp {
+        position: relative;
+        width: 54px;
+        height: 54px;
+        display: grid;
+        place-items: center;
+        border: 1px solid rgba(139, 59, 44, 0.65);
+        border-radius: 50%;
+        color: var(--vermillion-dark);
+        transform: rotate(8deg);
+      }
+
+      .trip-stamp::before {
+        content: "";
+        position: absolute;
+        inset: 4px;
+        border: 1px dashed rgba(139, 59, 44, 0.45);
+        border-radius: inherit;
+      }
+
+      .trip-stamp span {
+        font-family: "Songti SC", "STSong", serif;
+        font-size: 11px;
+        font-weight: 800;
+        line-height: 1.15;
+        text-align: center;
+      }
+
+      .map-viewport {
+        position: absolute;
+        inset: 96px 0 118px;
+        overflow: hidden;
+      }
+
+      .fold-line {
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.25;
+        background:
+          linear-gradient(
+            90deg,
+            transparent 49.8%,
+            rgba(92, 79, 55, 0.18) 50%,
+            transparent 50.25%
+          ),
+          linear-gradient(
+            0deg,
+            transparent 49.8%,
+            rgba(92, 79, 55, 0.16) 50%,
+            transparent 50.25%
+          );
+      }
+
+      .map-canvas {
+        position: absolute;
+        z-index: 2;
+        top: 47%;
+        left: 50%;
+        width: 110%;
+        aspect-ratio: 10 / 7;
+        transform: translate(-50%, -50%);
+        transform-origin: center;
+        transition: transform 1000ms var(--ease-in-out);
+        will-change: transform;
+      }
+
+      .china-map {
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+
+      .land {
+        fill: rgba(218, 210, 184, 0.8);
+        stroke: rgba(80, 88, 70, 0.42);
+        stroke-width: 2.2;
+        filter: url(#paperShadow);
+      }
+
+      .province-line {
+        fill: none;
+        stroke: rgba(91, 101, 79, 0.16);
+        stroke-width: 1.2;
+        stroke-dasharray: 2 5;
+      }
+
+      .province-shape {
+        fill: rgba(218, 210, 184, 0.72);
+        fill-rule: evenodd;
+        stroke: rgba(75, 87, 69, 0.34);
+        stroke-width: 1.05;
+        vector-effect: non-scaling-stroke;
+      }
+
+      .graticule {
+        fill: none;
+        stroke: rgba(90, 91, 72, 0.14);
+        stroke-width: 0.8;
+        stroke-dasharray: 3 7;
+        vector-effect: non-scaling-stroke;
+      }
+
+      .terrain-line {
+        fill: none;
+        stroke: rgba(84, 104, 79, 0.16);
+        stroke-width: 1.4;
+        stroke-linecap: round;
+      }
+
+      .route-underlay,
+      .route-line {
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .route-underlay {
+        stroke: rgba(247, 241, 223, 0.92);
+        stroke-width: 10;
+      }
+
+      .route-line {
+        stroke: var(--vermillion);
+        stroke-width: 4;
+        filter: drop-shadow(0 2px 1px rgba(94, 44, 30, 0.2));
+      }
+
+      .route-dashes {
+        fill: none;
+        stroke: rgba(255, 245, 219, 0.75);
+        stroke-width: 1.4;
+        stroke-linecap: round;
+        stroke-dasharray: 1 11;
+      }
+
+      .route-car {
+        position: absolute;
+        z-index: 8;
+        width: 30px;
+        height: 30px;
+        opacity: 0;
+        pointer-events: none;
+        transform: translate(-50%, -50%);
+        transition: opacity 220ms ease;
+        filter: drop-shadow(0 2px 2px rgba(47, 42, 30, 0.22));
+      }
+
+      .route-car.visible {
+        opacity: 1;
+      }
+
+      .route-car span {
+        width: 30px;
+        height: 30px;
+        display: grid;
+        place-items: center;
+        font-size: 22px;
+        line-height: 1;
+        transform-origin: center;
+        animation: carFloat 680ms ease-in-out infinite alternate;
+      }
+
+      .stop-layer {
+        position: absolute;
+        inset: 0;
+        z-index: 4;
+      }
+
+      .stop {
+        --card-x: 19px;
+        --card-y: -118px;
+        --card-rotate: 3deg;
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: visible;
+        pointer-events: none;
+      }
+
+      .stop.revealed {
+        pointer-events: auto;
+      }
+
+      .stop .pin {
+        position: absolute;
+        z-index: 4;
+        left: -9px;
+        top: -9px;
+        width: 18px;
+        height: 18px;
+        display: grid;
+        place-items: center;
+        border: 4px solid var(--paper-light);
+        border-radius: 50% 50% 50% 0;
+        background: var(--vermillion);
+        box-shadow: 0 3px 9px rgba(67, 49, 31, 0.28);
+        opacity: 0;
+        transform: translateY(-22px) rotate(-45deg) scale(0.3);
+      }
+
+      .stop .pin::after {
+        content: "";
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: var(--paper-light);
+      }
+
+      .stop .geo-label {
+        position: absolute;
+        z-index: 5;
+        left: 15px;
+        top: 10px;
+        width: max-content;
+        max-width: 112px;
+        padding-left: 8px;
+        border-left: 1px solid rgba(89, 58, 43, 0.44);
+        color: rgba(43, 46, 39, 0.8);
+        opacity: 0;
+        text-align: left;
+        transform: translateY(5px);
+      }
+
+      .stop .geo-label strong,
+      .stop .geo-label small {
+        display: block;
+      }
+
+      .stop .geo-label strong {
+        margin-bottom: 2px;
+        color: var(--vermillion-dark);
+        font-family: "Songti SC", "STSong", serif;
+        font-size: 9px;
+        letter-spacing: 0.08em;
+      }
+
+      .stop .geo-label small {
+        color: rgba(55, 58, 49, 0.58);
+        font-size: 6px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        max-height: 0;
+        overflow: hidden;
+        line-height: 1.35;
+        opacity: 0;
+        transform: translateY(-2px);
+        transition:
+          max-height 240ms ease,
+          opacity 180ms ease,
+          transform 240ms var(--ease-out);
+        white-space: nowrap;
+      }
+
+      .stop:hover .geo-label small,
+      .stop:focus-visible .geo-label small,
+      .stop.current .geo-label small {
+        max-height: 18px;
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .stop[data-geo="left"] .geo-label {
+        left: auto;
+        right: 14px;
+        padding: 0 8px 0 0;
+        border-right: 1px solid rgba(89, 58, 43, 0.44);
+        border-left: 0;
+        text-align: right;
+      }
+
+      .stop[data-geo="left-up"] .geo-label {
+        left: auto;
+        right: 14px;
+        top: -31px;
+        padding: 0 8px 0 0;
+        border-right: 1px solid rgba(89, 58, 43, 0.44);
+        border-left: 0;
+        text-align: right;
+      }
+
+      .stop[data-geo="right-up"] .geo-label {
+        top: -30px;
+      }
+
+      .stop .leader {
+        position: absolute;
+        z-index: 2;
+        left: 1px;
+        top: -1px;
+        width: 64px;
+        height: 1px;
+        border-top: 1px solid rgba(75, 70, 54, 0.58);
+        transform: rotate(-58deg) scaleX(0);
+        transform-origin: left;
+      }
+
+      .stop .polaroid {
+        position: absolute;
+        z-index: 3;
+        left: var(--card-x);
+        top: var(--card-y);
+        width: 92px;
+        padding: 6px 6px 17px;
+        border: 1px solid rgba(104, 90, 65, 0.18);
+        background: #f8f2df;
+        box-shadow:
+          0 9px 18px rgba(67, 52, 30, 0.22),
+          0 1px 1px rgba(255, 255, 255, 0.8) inset;
+        opacity: 0;
+        transform: translateY(12px) rotate(var(--card-rotate)) scale(0.7);
+        transform-origin: 20% 100%;
+      }
+
+      .stop .polaroid::after {
+        content: "";
+        position: absolute;
+        width: 29px;
+        height: 9px;
+        left: 31px;
+        top: -7px;
+        background: rgba(218, 199, 157, 0.73);
+        box-shadow: 0 1px 1px rgba(89, 65, 34, 0.08);
+        transform: rotate(-3deg);
+      }
+
+      .stop .thumb,
+      .photo-sprite {
+        background-image: var(--sprite);
+        background-repeat: no-repeat;
+        background-size: 400% 300%;
+      }
+
+      .stop .thumb {
+        position: relative;
+        display: block;
+        width: 78px;
+        aspect-ratio: 1;
+        overflow: hidden;
+        background-color: #b7aa8c;
+        filter: sepia(1) saturate(0.25) contrast(0.8) brightness(1.18);
+        clip-path: inset(0 100% 0 0);
+      }
+
+      .stop .thumb::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          115deg,
+          rgba(255, 248, 222, 0.25),
+          transparent 44%
+        );
+      }
+
+      .stop .caption {
+        display: block;
+        margin-top: 6px;
+        color: #3f4037;
+        font-family: "Songti SC", "STSong", serif;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        white-space: nowrap;
+      }
+
+      .stop.revealed .pin {
+        animation: pinDrop 520ms var(--ease-out) both;
+      }
+
+      .stop.revealed .geo-label {
+        animation: geoLabelIn 380ms 460ms var(--ease-out) both;
+      }
+
+      .stop.revealed .leader {
+        animation: leaderGrow 380ms 310ms var(--ease-out) both;
+      }
+
+      .stop.revealed .polaroid {
+        animation: photoGrow 580ms 480ms var(--ease-out) both;
+      }
+
+      .stop.revealed .thumb {
+        animation: develop 1050ms 680ms var(--ease-out) both;
+      }
+
+      .stop.current .pin {
+        box-shadow:
+          0 3px 9px rgba(67, 49, 31, 0.28),
+          0 0 0 8px rgba(184, 73, 50, 0.16);
+      }
+
+      .stop.current .polaroid {
+        transform: rotate(var(--card-rotate)) scale(1.06);
+      }
+
+      .stop[data-side="left"] {
+        --card-x: -111px;
+        --card-rotate: -3deg;
+      }
+
+      .stop[data-side="left"] .leader {
+        left: -1px;
+        transform: rotate(-122deg) scaleX(0);
+      }
+
+      .stop[data-side="low"] {
+        --card-y: 30px;
+        --card-rotate: 2deg;
+      }
+
+      .stop[data-side="low"] .leader {
+        transform: rotate(58deg) scaleX(0);
+      }
+
+      .stop[data-side="low-left"] {
+        --card-x: -110px;
+        --card-y: 26px;
+        --card-rotate: -2deg;
+      }
+
+      .stop[data-side="low-left"] .leader {
+        left: -1px;
+        transform: rotate(122deg) scaleX(0);
+      }
+
+      .stop[data-side="top"] {
+        --card-x: -46px;
+        --card-y: -135px;
+        --card-rotate: 2deg;
+      }
+
+      .stop[data-side="top"] .leader {
+        transform: rotate(-90deg) scaleX(0);
+      }
+
+      .map-note {
+        position: absolute;
+        z-index: 6;
+        right: 18px;
+        top: 12px;
+        width: 148px;
+        padding: 8px 10px;
+        border: 1px solid rgba(65, 72, 60, 0.15);
+        border-radius: 8px;
+        color: rgba(61, 65, 55, 0.68);
+        background: rgba(244, 236, 216, 0.68);
+        font-family: "Songti SC", "STSong", serif;
+        font-size: 8px;
+        letter-spacing: 0.1em;
+        line-height: 1.8;
+        pointer-events: none;
+      }
+
+      .map-note::before {
+        content: none;
+      }
+
+      .map-note span {
+        display: block;
+        margin-bottom: 3px;
+        color: var(--vermillion-dark);
+        font-family: "Avenir Next", sans-serif;
+        font-size: 7px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+      }
+
+      .map-drawer {
+        position: absolute;
+        z-index: 16;
+        left: 12px;
+        right: 12px;
+        bottom: calc(12px + env(safe-area-inset-bottom));
+        min-height: 112px;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 16px;
+        align-items: end;
+        padding: 17px 17px 16px;
+        border: 1px solid rgba(97, 82, 55, 0.16);
+        border-radius: 20px;
+        background: rgba(248, 241, 223, 0.91);
+        box-shadow: 0 15px 36px rgba(71, 55, 31, 0.16);
+        backdrop-filter: blur(12px);
+      }
+
+      .map-drawer .route-title {
+        margin: 0 0 6px;
+        font-family: "Songti SC", "STSong", serif;
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+
+      .map-drawer .route-meta {
+        margin: 0;
+        color: var(--ink-soft);
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        line-height: 1.6;
+      }
+
+      .replay-button {
+        position: relative;
+        width: 68px;
+        height: 68px;
+        display: grid;
+        place-items: center;
+        flex: 0 0 auto;
+        border-radius: 50%;
+        color: #f9f2df;
+        background: var(--moss);
+        box-shadow: 0 8px 20px rgba(31, 51, 40, 0.24);
+        transition:
+          transform 280ms var(--ease-out),
+          background 280ms ease;
+      }
+
+      .replay-button:active {
+        transform: scale(0.94);
+      }
+
+      .replay-button .icon {
+        display: block;
+        margin-left: 2px;
+        font-size: 18px;
+        line-height: 1;
+      }
+
+      .replay-button small {
+        display: block;
+        margin-top: 2px;
+        font-size: 7px;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+      }
+
+      .replay-controls {
+        position: absolute;
+        z-index: 18;
+        left: 20px;
+        right: 20px;
+        bottom: 144px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 8px;
+        border-radius: 16px;
+        color: #f7efdc;
+        background: rgba(23, 37, 31, 0.92);
+        box-shadow: 0 13px 28px rgba(31, 39, 31, 0.25);
+        opacity: 0;
+        transform: translateY(12px);
+        transition:
+          opacity 300ms ease,
+          transform 300ms var(--ease-out);
+        pointer-events: none;
+      }
+
+      .replay-controls.visible {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+
+      .pause-button {
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.11);
+        font-size: 13px;
+      }
+
+      .replay-copy {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .replay-copy strong,
+      .replay-copy span {
+        display: block;
+      }
+
+      .replay-copy strong {
+        margin-bottom: 3px;
+        font-family: "Songti SC", "STSong", serif;
+        font-size: 13px;
+        letter-spacing: 0.06em;
+      }
+
+      .replay-copy span {
+        overflow: hidden;
+        color: rgba(247, 239, 220, 0.62);
+        font-size: 9px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .enter-stop {
+        padding: 10px 12px;
+        border-radius: 11px;
+        color: var(--moss-dark);
+        background: #e9d9b8;
+        font-size: 10px;
+        font-weight: 800;
+        white-space: nowrap;
+      }
+
+      .story-screen {
+        z-index: 20;
+        overflow: hidden;
+        color: #f8f0dc;
+        background: var(--moss-dark);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 280ms ease;
+      }
+
+      .story-screen.preparing,
+      .story-screen.active {
+        visibility: visible;
+      }
+
+      .story-screen.active {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .story-screen.preparing {
+        opacity: 0;
+      }
+
+      .story-map-bg {
+        position: absolute;
+        inset: -12%;
+        opacity: 0.28;
+        transform: translate(var(--story-map-x, 0), var(--story-map-y, 0))
+          scale(1.35);
+        transition: transform 900ms var(--ease-in-out);
+      }
+
+      .story-map-bg svg {
+        width: 100%;
+        height: 100%;
+      }
+
+      .story-map-bg .land {
+        fill: rgba(137, 143, 111, 0.4);
+        stroke: rgba(227, 211, 174, 0.48);
+      }
+
+      .story-map-bg .province-line {
+        stroke: rgba(230, 217, 188, 0.2);
+      }
+
+      .story-map-bg .province-shape {
+        fill: rgba(137, 143, 111, 0.24);
+        stroke: rgba(227, 211, 174, 0.28);
+      }
+
+      .story-atmosphere {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(
+            circle at 50% 14%,
+            rgba(197, 154, 84, 0.13),
+            transparent 38%
+          ),
+          linear-gradient(
+            180deg,
+            rgba(9, 21, 16, 0.08),
+            rgba(9, 21, 16, 0.82) 72%
+          );
+      }
+
+      .story-header {
+        position: relative;
+        z-index: 6;
+        display: grid;
+        grid-template-columns: 46px 1fr 46px;
+        align-items: center;
+        padding: calc(18px + env(safe-area-inset-top)) 18px 10px;
+      }
+
+      .round-button {
+        width: 42px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        border: 1px solid rgba(248, 240, 220, 0.18);
+        border-radius: 50%;
+        color: #f8f0dc;
+        background: rgba(10, 23, 17, 0.32);
+        backdrop-filter: blur(12px);
+        font-size: 20px;
+      }
+
+      .story-heading {
+        text-align: center;
+      }
+
+      .story-heading span,
+      .story-heading strong {
+        display: block;
+      }
+
+      .story-heading span {
+        color: rgba(248, 240, 220, 0.58);
+        font-size: 8px;
+        font-weight: 800;
+        letter-spacing: 0.23em;
+        text-transform: uppercase;
+      }
+
+      .story-heading strong {
+        margin-top: 4px;
+        font-family: "Songti SC", "STSong", serif;
+        font-size: 17px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+      }
+
+      .story-frame {
+        position: relative;
+        z-index: 5;
+        width: calc(100% - 28px);
+        height: auto;
+        aspect-ratio: 1;
+        margin: 4px 14px 0;
+        overflow: hidden;
+        border-radius: 24px 24px 12px 12px;
+        background: #1c2721;
+        box-shadow: 0 22px 44px rgba(2, 10, 6, 0.38);
+        touch-action: pan-y;
+      }
+
+      .story-photo {
+        position: absolute;
+        inset: 0;
+        background-position: var(--photo-x, 0%) var(--photo-y, 0%);
+        will-change: transform, opacity;
+      }
+
+      .story-photo::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(
+            180deg,
+            rgba(10, 16, 12, 0.08),
+            transparent 34%,
+            rgba(10, 18, 13, 0.38)
+          ),
+          radial-gradient(
+            circle at 50% 40%,
+            transparent 45%,
+            rgba(8, 15, 11, 0.28) 100%
+          );
+      }
+
+      .story-photo::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        opacity: 0.16;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E");
+        mix-blend-mode: soft-light;
+      }
+
+      .frame-index {
+        position: absolute;
+        z-index: 4;
+        top: 16px;
+        right: 16px;
+        min-width: 48px;
+        padding: 7px 10px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 999px;
+        color: rgba(255, 255, 255, 0.88);
+        background: rgba(10, 16, 12, 0.25);
+        backdrop-filter: blur(8px);
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-align: center;
+      }
+
+      .swipe-hint {
+        position: absolute;
+        z-index: 4;
+        left: 16px;
+        bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: rgba(255, 255, 255, 0.76);
+        font-size: 8px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+      }
+
+      .swipe-hint::before {
+        content: "↔";
+        font-size: 13px;
+      }
+
+      .story-copy {
+        position: relative;
+        z-index: 5;
+        min-height: 186px;
+        padding: 19px 23px 82px;
+      }
+
+      .story-copy .location {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 6px;
+        color: #d5af6d;
+        font-size: 8px;
+        font-weight: 800;
+        letter-spacing: 0.21em;
+        text-transform: uppercase;
+      }
+
+      .story-copy .location::before {
+        content: "";
+        width: 22px;
+        height: 1px;
+        background: currentColor;
+      }
+
+      .story-copy h2 {
+        margin: 0 0 7px;
+        font-family: "Songti SC", "STSong", serif;
+        font-size: 28px;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+      }
+
+      .story-copy blockquote {
+        margin: 0;
+        color: rgba(248, 240, 220, 0.66);
+        font-family: "Songti SC", "STSong", serif;
+        font-size: 12px;
+        letter-spacing: 0.04em;
+        line-height: 1.65;
+      }
+
+      .story-nav {
+        position: absolute;
+        z-index: 7;
+        left: 20px;
+        right: 20px;
+        bottom: calc(18px + env(safe-area-inset-bottom));
+        display: grid;
+        grid-template-columns: 46px 1fr 46px;
+        align-items: center;
+        gap: 11px;
+      }
+
+      .nav-arrow {
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        border: 1px solid rgba(245, 234, 207, 0.18);
+        border-radius: 50%;
+        color: #f5ead0;
+        background: rgba(247, 236, 210, 0.08);
+        font-size: 19px;
+      }
+
+      .nav-arrow[disabled] {
+        opacity: 0.24;
+        cursor: default;
+      }
+
+      .journey-progress {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        align-items: start;
+      }
+
+      .journey-progress::before {
+        content: "";
+        position: absolute;
+        left: 11%;
+        right: 11%;
+        top: 5px;
+        height: 1px;
+        background: rgba(246, 235, 208, 0.22);
+      }
+
+      .progress-city {
+        position: relative;
+        z-index: 2;
+        color: rgba(246, 235, 208, 0.38);
+        font-size: 7px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-align: center;
+        transition: color 300ms ease;
+      }
+
+      .progress-city::before {
+        content: "";
+        width: 9px;
+        height: 9px;
+        display: block;
+        margin: 0 auto 7px;
+        border: 2px solid var(--moss-dark);
+        border-radius: 50%;
+        background: #788178;
+        box-shadow: 0 0 0 1px rgba(246, 235, 208, 0.28);
+        transition:
+          transform 300ms var(--ease-out),
+          background 300ms ease;
+      }
+
+      .progress-city.passed,
+      .progress-city.active {
+        color: rgba(246, 235, 208, 0.8);
+      }
+
+      .progress-city.passed::before {
+        background: var(--gold);
+      }
+
+      .progress-city.active::before {
+        background: var(--vermillion);
+        transform: scale(1.35);
+      }
+
+      .transit-screen {
+        z-index: 60;
+        display: grid;
+        grid-template-rows: 1fr auto;
+        padding: calc(40px + env(safe-area-inset-top)) 24px
+          calc(28px + env(safe-area-inset-bottom));
+        color: var(--ink);
+        background:
+          linear-gradient(
+            rgba(238, 228, 206, 0.985),
+            rgba(238, 228, 206, 0.995)
+          ),
+          repeating-linear-gradient(
+            115deg,
+            transparent 0 18px,
+            rgba(60, 73, 59, 0.05) 19px
+          );
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 280ms ease;
+      }
+
+      .transit-screen.active {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+      }
+
+      .transit-map {
+        position: relative;
+        display: grid;
+        place-items: center;
+      }
+
+      .transit-title {
+        position: absolute;
+        top: 4%;
+        left: 0;
+      }
+
+      .transit-title .eyebrow {
+        color: var(--vermillion);
+      }
+
+      .transit-title h2 {
+        margin: 0;
+        font-family: "Songti SC", "STSong", serif;
+        font-size: 31px;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+      }
+
+      .transit-title p {
+        margin: 8px 0 0;
+        color: var(--ink-soft);
+        font-size: 10px;
+        letter-spacing: 0.12em;
+      }
+
+      .transit-route {
+        width: 100%;
+        overflow: visible;
+      }
+
+      .transit-route path {
+        fill: none;
+        stroke: rgba(68, 84, 68, 0.35);
+        stroke-width: 2;
+        stroke-dasharray: 5 8;
+      }
+
+      .transit-route circle {
+        fill: var(--paper-light);
+        stroke: var(--vermillion);
+        stroke-width: 3;
+      }
+
+      .vehicle {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 54px;
+        height: 54px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        color: #f8efdb;
+        background: var(--moss);
+        box-shadow: 0 10px 24px rgba(48, 59, 46, 0.24);
+        offset-path: path("M 46 282 C 118 183 251 190 352 96");
+        offset-rotate: 0deg;
+        font-family: "Songti SC", "STSong", serif;
+        font-size: 18px;
+        font-weight: 800;
+      }
+
+      .transit-ticket {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 16px;
+        align-items: center;
+        padding: 18px;
+        border: 1px solid rgba(80, 76, 59, 0.2);
+        border-radius: 16px;
+        background: rgba(250, 244, 226, 0.7);
+      }
+
+      .transit-ticket::before,
+      .transit-ticket::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--paper);
+        transform: translateY(-50%);
+      }
+
+      .transit-ticket::before {
+        left: -10px;
+      }
+
+      .transit-ticket::after {
+        right: -10px;
+      }
+
+      .ticket-cities {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .ticket-cities strong {
+        font-family: "Songti SC", "STSong", serif;
+        font-size: 17px;
+        letter-spacing: 0.08em;
+      }
+
+      .ticket-cities span {
+        color: var(--vermillion);
+      }
+
+      .ticket-time {
+        color: var(--ink-soft);
+        font-size: 9px;
+        letter-spacing: 0.1em;
+        text-align: right;
+      }
+
+      .skip-transit {
+        margin-top: 12px;
+        color: var(--ink-soft);
+        font-size: 9px;
+        letter-spacing: 0.12em;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      .flight-layer {
+        position: fixed;
+        z-index: 1000;
+        inset: 0;
+        pointer-events: none;
+      }
+
+      .travel-clone {
+        position: fixed;
+        overflow: hidden;
+        background-color: #86765e;
+        background-image: var(--sprite);
+        background-repeat: no-repeat;
+        background-size: 400% 300%;
+        box-shadow: 0 28px 70px rgba(11, 18, 13, 0.42);
+        will-change: left, top, width, height, border-radius;
+      }
+
+      .reduce-motion-note {
+        position: absolute;
+        z-index: 22;
+        right: 18px;
+        top: 86px;
+        padding: 6px 9px;
+        border-radius: 999px;
+        color: rgba(63, 66, 56, 0.72);
+        background: rgba(248, 241, 223, 0.66);
+        font-size: 8px;
+        letter-spacing: 0.08em;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      @keyframes pinDrop {
+        0% {
+          opacity: 0;
+          transform: translateY(-22px) rotate(-45deg) scale(0.3);
+        }
+        70% {
+          opacity: 1;
+          transform: translateY(3px) rotate(-45deg) scale(1.1);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0) rotate(-45deg) scale(1);
+        }
+      }
+
+      @keyframes leaderGrow {
+        to {
+          transform: rotate(-58deg) scaleX(1);
+        }
+      }
+
+      @keyframes geoLabelIn {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes carFloat {
+        from {
+          transform: translateY(-1.5px) scale(0.97);
+        }
+        to {
+          transform: translateY(1.5px) scale(1.03);
+        }
+      }
+
+      .stop[data-side="left"].revealed .leader {
+        animation-name: leaderGrowLeft;
+      }
+
+      .stop[data-side="low"].revealed .leader {
+        animation-name: leaderGrowLow;
+      }
+
+      .stop[data-side="low-left"].revealed .leader {
+        animation-name: leaderGrowLowLeft;
+      }
+
+      .stop[data-side="top"].revealed .leader {
+        animation-name: leaderGrowTop;
+      }
+
+      @keyframes leaderGrowLeft {
+        to {
+          transform: rotate(-122deg) scaleX(1);
+        }
+      }
+
+      @keyframes leaderGrowLow {
+        to {
+          transform: rotate(58deg) scaleX(1);
+        }
+      }
+
+      @keyframes leaderGrowLowLeft {
+        to {
+          transform: rotate(122deg) scaleX(1);
+        }
+      }
+
+      @keyframes leaderGrowTop {
+        to {
+          transform: rotate(-90deg) scaleX(1);
+        }
+      }
+
+      @keyframes photoGrow {
+        0% {
+          opacity: 0;
+          transform: translateY(12px) rotate(var(--card-rotate)) scale(0.7);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0) rotate(var(--card-rotate)) scale(1);
+        }
+      }
+
+      @keyframes develop {
+        0% {
+          clip-path: inset(0 100% 0 0);
+          filter: sepia(1) saturate(0.18) contrast(0.72) brightness(1.26);
+        }
+        58% {
+          filter: sepia(0.4) saturate(0.65) contrast(0.9) brightness(1.08);
+        }
+        100% {
+          clip-path: inset(0 0 0 0);
+          filter: sepia(0.06) saturate(0.92) contrast(1.02) brightness(1);
+        }
+      }
+
+      @media (max-width: 780px) {
+        .desktop-note {
+          display: none;
+        }
+
+        .phone-shell {
+          width: 100vw;
+          height: 100dvh;
+          border: 0;
+          border-radius: 0;
+          box-shadow: none;
+        }
+      }
+
+      @media (max-height: 720px) {
+        .map-viewport {
+          inset: 82px 0 104px;
+        }
+
+        .map-header {
+          padding-top: calc(13px + env(safe-area-inset-top));
+        }
+
+        .map-header h2 {
+          font-size: 21px;
+        }
+
+        .trip-stamp {
+          width: 46px;
+          height: 46px;
+        }
+
+        .map-drawer {
+          min-height: 94px;
+          padding: 12px 14px;
+        }
+
+        .replay-button {
+          width: 58px;
+          height: 58px;
+        }
+
+        .story-frame {
+          width: calc(100% - 40px);
+          margin-inline: 20px;
+        }
+
+        .story-copy {
+          padding-top: 14px;
+        }
+
+        .story-copy h2 {
+          font-size: 24px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          animation-duration: 0.01ms !important;
+          animation-delay: 0ms !important;
+          transition-duration: 0.01ms !important;
+        }
+
+        .reduce-motion-note {
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <aside class="desktop-note" aria-hidden="true">
+      <div class="seal">游</div>
+      <h1>山河行旅</h1>
+      <p>把照片放回它发生的地方。沿着一条路线，重新走过春日中国。</p>
+    </aside>
+
+    <main class="phone-shell" id="app" aria-label="山河行旅地图相册交互原型">
+      <section class="screen map-screen" id="mapScreen" aria-hidden="false">
+        <header class="map-header">
+          <div>
+            <p class="brand-kicker">Travelogue · Vol. 01</p>
+            <h2>春日向西南</h2>
+          </div>
+          <div class="trip-stamp" aria-label="2026年4月旅行">
+            <span>乙巳<br />四月</span>
+          </div>
+        </header>
+
+        <div class="reduce-motion-note">已减少动态效果</div>
+
+        <div class="map-viewport" id="mapViewport">
+          <div class="fold-line"></div>
+          <div class="map-canvas" id="mapCanvas">
+            <svg
+              class="china-map"
+              id="chinaMap"
+              viewBox="0 0 1000 700"
+              aria-label="中国旅行路线地图"
+            >
+              <defs>
+                <filter
+                  id="paperShadow"
+                  x="-20%"
+                  y="-20%"
+                  width="140%"
+                  height="140%"
+                >
+                  <feDropShadow
+                    dx="0"
+                    dy="4"
+                    stdDeviation="5"
+                    flood-color="#766848"
+                    flood-opacity="0.16"
+                  />
+                </filter>
+                <linearGradient id="routeFade" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#9f3427" />
+                  <stop offset="1" stop-color="#cf6945" />
+                </linearGradient>
+              </defs>
+              <g id="graticuleLayer"></g>
+              <g id="landLayer"></g>
+              <g id="provinceLayer"></g>
+              <path class="route-underlay" id="routeUnderlay" />
+              <path class="route-line" id="routePath" />
+              <path class="route-dashes" id="routeDashes" />
+            </svg>
+            <div class="stop-layer" id="stopLayer" aria-label="旅行地点"></div>
+            <div class="route-car" id="routeCar" aria-hidden="true">
+              <span>🚗</span>
+            </div>
+          </div>
+          <div class="map-note">
+            <span>ALBERS EQUAL-AREA</span
+            >定位点采用行政中心坐标；照片卡片仅作内容引出。
+          </div>
+        </div>
+
+        <div class="replay-controls" id="replayControls" aria-live="polite">
+          <button class="pause-button" id="pauseReplay" aria-label="暂停回放">
+            Ⅱ
+          </button>
+          <div class="replay-copy">
+            <strong id="replayCity">正在前往北京</strong>
+            <span id="replayDetail">路线正在展开，点击右侧进入当前地点</span>
+          </div>
+          <button class="enter-stop" id="enterReplayStop">进入北京</button>
+        </div>
+
+        <footer class="map-drawer">
+          <div>
+            <p class="eyebrow">9 Days · 4 Cities · 12 Memories</p>
+            <h3 class="route-title">北京 → 重庆</h3>
+            <p class="route-meta">
+              2,040 KM · 高铁与山城列车<br />轻触地图上的照片，进入一段记忆
+            </p>
+          </div>
+          <button
+            class="replay-button"
+            id="replayButton"
+            aria-label="自动回放整段旅程"
+          >
+            <span><b class="icon">▶</b><small>重走旅程</small></span>
+          </button>
+        </footer>
+      </section>
+
+      <section class="screen story-screen" id="storyScreen" aria-hidden="true">
+        <div class="story-map-bg" id="storyMapBg" aria-hidden="true">
+          <svg viewBox="0 0 1000 700">
+            <g id="storyLandLayer"></g>
+            <g id="storyProvinceLayer"></g>
+          </svg>
+        </div>
+        <div class="story-atmosphere"></div>
+
+        <header class="story-header">
+          <button
+            class="round-button"
+            id="backButton"
+            aria-label="返回旅程地图"
+          >
+            ‹
+          </button>
+          <div class="story-heading">
+            <span id="storyDay">DAY 01–03</span>
+            <strong id="storyCity">北京</strong>
+          </div>
+          <button
+            class="round-button"
+            id="favoriteButton"
+            aria-label="收藏这张照片"
+          >
+            ♡
+          </button>
+        </header>
+
+        <div class="story-frame" id="storyFrame">
+          <div class="story-photo photo-sprite" id="storyPhoto"></div>
+          <div class="frame-index" id="frameIndex">01 / 03</div>
+          <div class="swipe-hint">左右滑动</div>
+        </div>
+
+        <section class="story-copy" id="storyCopy">
+          <div class="location" id="storyLocation">BEIJING · 39.90°N</div>
+          <h2 id="storyTitle">宫墙初照</h2>
+          <blockquote id="storyQuote">
+            “风从红墙尽头吹来，春天忽然有了形状。”
+          </blockquote>
+        </section>
+
+        <nav class="story-nav" aria-label="照片浏览与旅程进度">
+          <button class="nav-arrow" id="prevPhoto" aria-label="上一张照片">
+            ←
+          </button>
+          <div class="journey-progress" id="journeyProgress"></div>
+          <button class="nav-arrow" id="nextPhoto" aria-label="下一张照片">
+            →
+          </button>
+        </nav>
+      </section>
+
+      <section
+        class="screen transit-screen"
+        id="transitScreen"
+        aria-hidden="true"
+      >
+        <div class="transit-map">
+          <div class="transit-title">
+            <p class="eyebrow" id="transitMode">G87 · HIGH-SPEED RAIL</p>
+            <h2 id="transitHeading">向长安去</h2>
+            <p id="transitSub">窗外的平原被暮色慢慢拉长</p>
+          </div>
+          <svg class="transit-route" viewBox="0 0 400 360" aria-hidden="true">
+            <path id="transitLine" d="M46 282 C118 183 251 190 352 96" />
+            <circle cx="46" cy="282" r="7" />
+            <circle cx="352" cy="96" r="7" />
+          </svg>
+          <div class="vehicle" id="vehicle" aria-hidden="true">车</div>
+        </div>
+        <footer>
+          <div class="transit-ticket">
+            <div class="ticket-cities">
+              <strong id="ticketFrom">北京</strong><span>→</span
+              ><strong id="ticketTo">西安</strong>
+            </div>
+            <div class="ticket-time" id="ticketTime">04.16<br />4H 24M</div>
+          </div>
+          <button class="skip-transit" id="skipTransit">跳过转场</button>
+        </footer>
+      </section>
+    </main>
+
+    <div class="flight-layer" id="flightLayer" aria-hidden="true"></div>
+
+    <script src="./assets/china-provinces.js"></script>
+    <script src="./assets/map-data.js"></script>
+    <script>
+      (() => {
+        const reducedMotion = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+        const spriteUrl = "./assets/china-travel-contact-sheet.png";
+        const viewBox = { width: 1000, height: 700, padX: 42, padY: 36 };
+
+        const cities = [
+          {
+            id: "beijing",
+            name: "北京",
+            en: "BEIJING",
+            lon: 116.405285,
+            lat: 39.904989,
+            side: "top",
+            geo: "right",
+            day: "DAY 01–03",
+            date: "04.12—04.15",
+            nextHeading: "向长安去",
+            nextSub: "窗外的平原被暮色慢慢拉长",
+            travel: "4H 24M",
+            photos: [
+              {
+                title: "宫墙初照",
+                place: "故宫 · 东华门",
+                quote: "风从红墙尽头吹来，春天忽然有了形状。",
+              },
+              {
+                title: "胡同慢骑",
+                place: "东城区 · 史家胡同",
+                quote: "拐进一条窄巷，城市的钟忽然走慢了。",
+              },
+              {
+                title: "山河城垣",
+                place: "慕田峪 · 长城",
+                quote: "站在垛口，才知道风也会翻山越岭。",
+              },
+            ],
+          },
+          {
+            id: "xian",
+            name: "西安",
+            en: "XI’AN",
+            lon: 108.948024,
+            lat: 34.263161,
+            side: "left",
+            geo: "left",
+            day: "DAY 04–05",
+            date: "04.16—04.17",
+            nextHeading: "越过秦岭",
+            nextSub: "隧道尽头，空气开始变得潮润",
+            travel: "3H 12M",
+            photos: [
+              {
+                title: "城墙落日",
+                place: "永宁门 · 城墙",
+                quote: "夕阳把砖缝里的时间，一寸寸照亮。",
+              },
+              {
+                title: "俑阵无声",
+                place: "临潼区 · 秦始皇陵",
+                quote: "隔着千年，仍能听见一场安静的回望。",
+              },
+              {
+                title: "长安夜市",
+                place: "莲湖区 · 回民街",
+                quote: "烟火升起来，长安便重新有了人间。",
+              },
+            ],
+          },
+          {
+            id: "chengdu",
+            name: "成都",
+            en: "CHENGDU",
+            lon: 104.065735,
+            lat: 30.659462,
+            side: "low-left",
+            geo: "left",
+            day: "DAY 06–07",
+            date: "04.18—04.19",
+            nextHeading: "穿城入渝",
+            nextSub: "列车沿着江与楼宇之间轻轻转弯",
+            travel: "1H 16M",
+            photos: [
+              {
+                title: "竹影团子",
+                place: "成华区 · 熊猫基地",
+                quote: "它抱住一截春天，认真得忘了全世界。",
+              },
+              {
+                title: "一碗盖碗茶",
+                place: "青羊区 · 鹤鸣茶社",
+                quote: "茶叶沉下去，午后的光浮了上来。",
+              },
+              {
+                title: "锦里灯火",
+                place: "武侯区 · 锦里",
+                quote: "灯笼亮起时，雨后的青石路开始发光。",
+              },
+            ],
+          },
+          {
+            id: "chongqing",
+            name: "重庆",
+            en: "CHONGQING",
+            lon: 106.504962,
+            lat: 29.533155,
+            side: "low",
+            geo: "right",
+            day: "DAY 08–09",
+            date: "04.20—04.21",
+            nextHeading: "旅程未完",
+            nextSub: "下一次出发，也会从一张照片开始",
+            travel: "—",
+            photos: [
+              {
+                title: "洪崖叠楼",
+                place: "渝中区 · 洪崖洞",
+                quote: "灯火层层叠叠，像山城写给夜晚的信。",
+              },
+              {
+                title: "轻轨穿城",
+                place: "李子坝 · 轨道二号线",
+                quote: "列车穿过楼宇，也穿过这座城的日常。",
+              },
+              {
+                title: "两江入雾",
+                place: "南山 · 一棵树",
+                quote: "江水在雾里相逢，远处的城若隐若现。",
+              },
+            ],
+          },
+        ];
+
+        const refs = {
+          app: document.getElementById("app"),
+          mapScreen: document.getElementById("mapScreen"),
+          mapCanvas: document.getElementById("mapCanvas"),
+          landLayer: document.getElementById("landLayer"),
+          provinceLayer: document.getElementById("provinceLayer"),
+          graticuleLayer: document.getElementById("graticuleLayer"),
+          storyLandLayer: document.getElementById("storyLandLayer"),
+          storyProvinceLayer: document.getElementById("storyProvinceLayer"),
+          routePath: document.getElementById("routePath"),
+          routeUnderlay: document.getElementById("routeUnderlay"),
+          routeDashes: document.getElementById("routeDashes"),
+          routeCar: document.getElementById("routeCar"),
+          stopLayer: document.getElementById("stopLayer"),
+          replayButton: document.getElementById("replayButton"),
+          replayControls: document.getElementById("replayControls"),
+          pauseReplay: document.getElementById("pauseReplay"),
+          replayCity: document.getElementById("replayCity"),
+          replayDetail: document.getElementById("replayDetail"),
+          enterReplayStop: document.getElementById("enterReplayStop"),
+          storyScreen: document.getElementById("storyScreen"),
+          storyMapBg: document.getElementById("storyMapBg"),
+          storyDay: document.getElementById("storyDay"),
+          storyCity: document.getElementById("storyCity"),
+          storyFrame: document.getElementById("storyFrame"),
+          storyPhoto: document.getElementById("storyPhoto"),
+          frameIndex: document.getElementById("frameIndex"),
+          storyLocation: document.getElementById("storyLocation"),
+          storyTitle: document.getElementById("storyTitle"),
+          storyQuote: document.getElementById("storyQuote"),
+          storyCopy: document.getElementById("storyCopy"),
+          journeyProgress: document.getElementById("journeyProgress"),
+          backButton: document.getElementById("backButton"),
+          favoriteButton: document.getElementById("favoriteButton"),
+          prevPhoto: document.getElementById("prevPhoto"),
+          nextPhoto: document.getElementById("nextPhoto"),
+          transitScreen: document.getElementById("transitScreen"),
+          transitMode: document.getElementById("transitMode"),
+          transitHeading: document.getElementById("transitHeading"),
+          transitSub: document.getElementById("transitSub"),
+          ticketFrom: document.getElementById("ticketFrom"),
+          ticketTo: document.getElementById("ticketTo"),
+          ticketTime: document.getElementById("ticketTime"),
+          vehicle: document.getElementById("vehicle"),
+          skipTransit: document.getElementById("skipTransit"),
+          flightLayer: document.getElementById("flightLayer"),
+        };
+
+        let cityIndex = 0;
+        let photoIndex = 0;
+        let routeLength = 1;
+        let journeyFrame = 0;
+        let journeyState = null;
+        let transitTimer = null;
+        let routeCarHideTimer = null;
+        let pointerStart = null;
+        let isTransitioning = false;
+
+        let projectionFrame = null;
+
+        const radians = (degrees) => (degrees * Math.PI) / 180;
+
+        // Albers 等积圆锥投影，适合东西跨度较大的中国全国尺度地图。
+        const rawProject = (lon, lat) => {
+          const phi = radians(lat);
+          const lambda = radians(lon);
+          const phi1 = radians(25);
+          const phi2 = radians(47);
+          const lambda0 = radians(105);
+          const phi0 = 0;
+          const n = (Math.sin(phi1) + Math.sin(phi2)) / 2;
+          const c = Math.cos(phi1) ** 2 + 2 * n * Math.sin(phi1);
+          const rho = Math.sqrt(c - 2 * n * Math.sin(phi)) / n;
+          const rho0 = Math.sqrt(c - 2 * n * Math.sin(phi0)) / n;
+          const theta = n * (lambda - lambda0);
+          return { x: rho * Math.sin(theta), y: rho0 - rho * Math.cos(theta) };
+        };
+
+        const visitCoordinates = (value, callback) => {
+          if (!Array.isArray(value)) return;
+          if (
+            value.length >= 2 &&
+            Number.isFinite(value[0]) &&
+            Number.isFinite(value[1])
+          ) {
+            callback(value[0], value[1]);
+            return;
+          }
+          value.forEach((item) => visitCoordinates(item, callback));
+        };
+
+        const fitProjection = (coordinateGroups) => {
+          let minX = Infinity;
+          let minY = Infinity;
+          let maxX = -Infinity;
+          let maxY = -Infinity;
+          coordinateGroups.forEach((coordinates) => {
+            visitCoordinates(coordinates, (lon, lat) => {
+              if (lon < 72 || lon > 136 || lat < 17 || lat > 55) return;
+              const point = rawProject(lon, lat);
+              minX = Math.min(minX, point.x);
+              minY = Math.min(minY, point.y);
+              maxX = Math.max(maxX, point.x);
+              maxY = Math.max(maxY, point.y);
+            });
+          });
+          const usableW = viewBox.width - viewBox.padX * 2;
+          const usableH = viewBox.height - viewBox.padY * 2;
+          const scale = Math.min(
+            usableW / (maxX - minX),
+            usableH / (maxY - minY),
+          );
+          projectionFrame = {
+            minX,
+            minY,
+            maxY,
+            scale,
+            offsetX: (viewBox.width - (maxX - minX) * scale) / 2,
+            offsetY: (viewBox.height - (maxY - minY) * scale) / 2,
+          };
+        };
+
+        const mapPoint = (lon, lat) => {
+          const point = rawProject(lon, lat);
+          return {
+            x:
+              projectionFrame.offsetX +
+              (point.x - projectionFrame.minX) * projectionFrame.scale,
+            y:
+              projectionFrame.offsetY +
+              (projectionFrame.maxY - point.y) * projectionFrame.scale,
+          };
+        };
+
+        const toPath = (points, close = true) => {
+          if (!points || !points.length) return "";
+          return (
+            points
+              .map((point, index) => {
+                const projected = mapPoint(point[0], point[1]);
+                return `${index === 0 ? "M" : "L"}${projected.x.toFixed(1)} ${projected.y.toFixed(1)}`;
+              })
+              .join(" ") + (close ? " Z" : "")
+          );
+        };
+
+        const makeSvgPath = (d, className) => {
+          const path = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "path",
+          );
+          path.setAttribute("d", d);
+          path.setAttribute("class", className);
+          return path;
+        };
+
+        const geometryToPath = (geometry) => {
+          if (!geometry) return "";
+          const polygons =
+            geometry.type === "Polygon"
+              ? [geometry.coordinates]
+              : geometry.coordinates;
+          return polygons
+            .flatMap((polygon) => polygon)
+            .map((ring) => toPath(ring))
+            .join(" ");
+        };
+
+        const buildGraticule = () => {
+          const makeLine = (points) => {
+            const d = points
+              .map(([lon, lat], index) => {
+                const point = mapPoint(lon, lat);
+                return `${index ? "L" : "M"}${point.x.toFixed(1)} ${point.y.toFixed(1)}`;
+              })
+              .join(" ");
+            refs.graticuleLayer.appendChild(makeSvgPath(d, "graticule"));
+          };
+          for (let lon = 80; lon <= 130; lon += 10) {
+            makeLine(Array.from({ length: 37 }, (_, i) => [lon, 18 + i]));
+          }
+          for (let lat = 20; lat <= 50; lat += 10) {
+            makeLine(Array.from({ length: 63 }, (_, i) => [73 + i, lat]));
+          }
+        };
+
+        const buildMap = async () => {
+          const mapData = window.mapRouteData;
+          if (!mapData) return;
+          try {
+            let geojson = window.chinaProvinceGeoJSON;
+            if (!geojson) {
+              const response = await fetch("./assets/china-provinces.geojson");
+              if (!response.ok) throw new Error(`GeoJSON ${response.status}`);
+              geojson = await response.json();
+            }
+            const features = geojson.features.filter(
+              (feature) => feature.properties?.name,
+            );
+            fitProjection(
+              features.map((feature) => feature.geometry.coordinates),
+            );
+            buildGraticule();
+            features.forEach((feature) => {
+              const d = geometryToPath(feature.geometry);
+              const mainPath = makeSvgPath(d, "province-shape");
+              const storyPath = makeSvgPath(d, "province-shape");
+              mainPath.dataset.name = feature.properties.name;
+              refs.landLayer.appendChild(mainPath);
+              refs.storyLandLayer.appendChild(storyPath);
+            });
+          } catch (error) {
+            console.warn("完整行政边界加载失败，使用内置轮廓回退。", error);
+            const landPaths = [
+              mapData.mainland,
+              mapData.hainan,
+              mapData.taiwan,
+            ];
+            fitProjection(landPaths);
+            buildGraticule();
+            landPaths.forEach((polygon) => {
+              const d = toPath(polygon);
+              refs.landLayer.appendChild(makeSvgPath(d, "land"));
+              refs.storyLandLayer.appendChild(makeSvgPath(d, "land"));
+            });
+          }
+        };
+
+        const routePathData = () => {
+          const points = cities.map((city) => mapPoint(city.lon, city.lat));
+          return [
+            `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`,
+            `C ${(points[0].x - 18).toFixed(1)} ${(points[0].y + 30).toFixed(1)}, ${(points[1].x + 33).toFixed(1)} ${(points[1].y - 27).toFixed(1)}, ${points[1].x.toFixed(1)} ${points[1].y.toFixed(1)}`,
+            `S ${(points[2].x + 22).toFixed(1)} ${(points[2].y - 15).toFixed(1)}, ${points[2].x.toFixed(1)} ${points[2].y.toFixed(1)}`,
+            `S ${(points[3].x - 19).toFixed(1)} ${(points[3].y + 10).toFixed(1)}, ${points[3].x.toFixed(1)} ${points[3].y.toFixed(1)}`,
+          ].join(" ");
+        };
+
+        const spritePosition = (city, photo = 0) => {
+          const col = cities.indexOf(city);
+          return {
+            x: `${(col / 3) * 100}%`,
+            y: `${(photo / 2) * 100}%`,
+          };
+        };
+
+        const createStops = () => {
+          cities.forEach((city, index) => {
+            const point = mapPoint(city.lon, city.lat);
+            const stop = document.createElement("button");
+            const position = spritePosition(city, 0);
+            stop.className = "stop";
+            stop.dataset.index = String(index);
+            stop.dataset.photo = "0";
+            stop.dataset.side = city.side;
+            stop.dataset.geo = city.geo;
+            stop.style.left = `${(point.x / viewBox.width) * 100}%`;
+            stop.style.top = `${(point.y / viewBox.height) * 100}%`;
+            stop.setAttribute(
+              "aria-label",
+              `进入${city.name}照片章节，行政中心坐标东经${city.lon.toFixed(4)}度，北纬${city.lat.toFixed(4)}度`,
+            );
+            stop.innerHTML = `
+              <span class="pin"></span>
+              <span class="geo-label"><strong>${city.name}市</strong><small>${city.lon.toFixed(4)}°E · ${city.lat.toFixed(4)}°N</small></span>
+              <span class="leader"></span>
+              <span class="polaroid">
+                <span class="thumb" style="background-position:${position.x} ${position.y}"></span>
+                <span class="caption">${city.name} · ${city.date.slice(0, 5)}</span>
+              </span>`;
+            stop.addEventListener("click", () =>
+              openStory(
+                index,
+                Number(stop.dataset.photo || 0),
+                stop.querySelector(".thumb"),
+              ),
+            );
+            refs.stopLayer.appendChild(stop);
+          });
+        };
+
+        const buildProgress = () => {
+          refs.journeyProgress.innerHTML = cities
+            .map(
+              (city, index) =>
+                `<span class="progress-city" data-index="${index}">${city.name}</span>`,
+            )
+            .join("");
+        };
+
+        const stopElements = () =>
+          Array.from(refs.stopLayer.querySelectorAll(".stop"));
+
+        const revealAll = () => {
+          stopElements().forEach((stop) => stop.classList.add("revealed"));
+          refs.routePath.style.strokeDashoffset = "0";
+          refs.routeUnderlay.style.strokeDashoffset = "0";
+          refs.routeDashes.style.strokeDashoffset = "0";
+        };
+
+        const setCarProgress = (progress) => {
+          const point = refs.routePath.getPointAtLength(
+            routeLength * Math.max(0, Math.min(1, progress)),
+          );
+          refs.routeCar.style.left = `${((point.x / viewBox.width) * 100).toFixed(4)}%`;
+          refs.routeCar.style.top = `${((point.y / viewBox.height) * 100).toFixed(4)}%`;
+          refs.routeCar.classList.add("visible");
+        };
+
+        const hideRouteCar = (delay = 0) => {
+          clearTimeout(routeCarHideTimer);
+          if (delay) {
+            routeCarHideTimer = window.setTimeout(
+              () => refs.routeCar.classList.remove("visible"),
+              delay,
+            );
+          } else {
+            refs.routeCar.classList.remove("visible");
+          }
+        };
+
+        const stopJourney = (keepControls = false) => {
+          cancelAnimationFrame(journeyFrame);
+          journeyFrame = 0;
+          journeyState = null;
+          hideRouteCar();
+          refs.mapCanvas.style.transform = "translate(-50%, -50%)";
+          stopElements().forEach((stop) => stop.classList.remove("current"));
+          if (!keepControls) refs.replayControls.classList.remove("visible");
+        };
+
+        const focusStop = (index) => {
+          const stop = stopElements()[index];
+          if (!stop) return;
+          stopElements().forEach((item, itemIndex) =>
+            item.classList.toggle("current", itemIndex === index),
+          );
+          const canvasRect = refs.mapCanvas.getBoundingClientRect();
+          const appRect = refs.app.getBoundingClientRect();
+          const stopRect = stop.getBoundingClientRect();
+          const xDelta = appRect.left + appRect.width * 0.5 - stopRect.left;
+          const yDelta = appRect.top + appRect.height * 0.42 - stopRect.top;
+          refs.mapCanvas.style.transform = `translate(calc(-50% + ${xDelta * 0.09}px), calc(-50% + ${yDelta * 0.09}px)) scale(1.07)`;
+          void canvasRect;
+        };
+
+        const startJourney = (interactive = true) => {
+          stopJourney();
+          const stops = stopElements();
+          stops.forEach((stop) => stop.classList.remove("revealed", "current"));
+          refs.routePath.style.strokeDashoffset = String(routeLength);
+          refs.routeUnderlay.style.strokeDashoffset = String(routeLength);
+          refs.routeDashes.style.strokeDashoffset = String(routeLength);
+
+          if (reducedMotion) {
+            revealAll();
+            focusStop(0);
+            hideRouteCar();
+            if (interactive) refs.replayControls.classList.add("visible");
+            return;
+          }
+
+          const duration = interactive ? 9800 : 5000;
+          const thresholds = [0.035, 0.34, 0.67, 0.93];
+          journeyState = {
+            interactive,
+            duration,
+            start: performance.now(),
+            pausedAt: null,
+            totalPaused: 0,
+            current: -1,
+          };
+          setCarProgress(0);
+          if (interactive) refs.replayControls.classList.add("visible");
+
+          const tick = (now) => {
+            if (!journeyState) return;
+            if (journeyState.pausedAt !== null) {
+              journeyFrame = requestAnimationFrame(tick);
+              return;
+            }
+            const elapsed = now - journeyState.start - journeyState.totalPaused;
+            const progress = Math.min(1, elapsed / journeyState.duration);
+            const offset = routeLength * (1 - progress);
+            refs.routePath.style.strokeDashoffset = String(offset);
+            refs.routeUnderlay.style.strokeDashoffset = String(offset);
+            refs.routeDashes.style.strokeDashoffset = String(offset);
+            setCarProgress(progress);
+
+            let current = -1;
+            thresholds.forEach((threshold, index) => {
+              if (progress >= threshold) current = index;
+            });
+            if (current !== journeyState.current && current >= 0) {
+              journeyState.current = current;
+              stops[current].classList.add("revealed");
+              if (interactive) {
+                focusStop(current);
+                refs.replayCity.textContent =
+                  current === cities.length - 1
+                    ? `抵达${cities[current].name}`
+                    : `正在前往${cities[current].name}`;
+                refs.replayDetail.textContent = `${cities[current].date} · ${cities[current].photos[0].place}`;
+                refs.enterReplayStop.textContent = `进入${cities[current].name}`;
+              }
+            }
+
+            if (progress < 1) {
+              journeyFrame = requestAnimationFrame(tick);
+            } else {
+              revealAll();
+              hideRouteCar(720);
+              if (interactive) {
+                refs.replayCity.textContent = "旅程回放完成";
+                refs.replayDetail.textContent =
+                  "四座城市已经点亮，选择任意照片继续探索";
+                refs.pauseReplay.textContent = "↻";
+                refs.pauseReplay.setAttribute("aria-label", "重新回放");
+              } else {
+                setTimeout(
+                  () =>
+                    stopElements().forEach((stop) =>
+                      stop.classList.remove("current"),
+                    ),
+                  900,
+                );
+              }
+            }
+          };
+          journeyFrame = requestAnimationFrame(tick);
+        };
+
+        const setPhotoSprite = (element, city, photo) => {
+          const position = spritePosition(city, photo);
+          element.style.setProperty("--photo-x", position.x);
+          element.style.setProperty("--photo-y", position.y);
+          element.style.backgroundPosition = `${position.x} ${position.y}`;
+        };
+
+        const updateStory = (animateDirection = 0) => {
+          const city = cities[cityIndex];
+          const photo = city.photos[photoIndex];
+          const oldPhoto = refs.storyPhoto.cloneNode(true);
+
+          if (animateDirection && !reducedMotion) {
+            oldPhoto.removeAttribute("id");
+            oldPhoto.style.zIndex = "3";
+            refs.storyFrame.appendChild(oldPhoto);
+          }
+
+          setPhotoSprite(refs.storyPhoto, city, photoIndex);
+          refs.storyDay.textContent = city.day;
+          refs.storyCity.textContent = city.name;
+          refs.frameIndex.textContent = `${String(photoIndex + 1).padStart(2, "0")} / 03`;
+          refs.storyLocation.textContent = `${city.en} · ${photo.place.toUpperCase()}`;
+          refs.storyTitle.textContent = photo.title;
+          refs.storyQuote.textContent = `“${photo.quote}”`;
+          refs.prevPhoto.disabled = cityIndex === 0 && photoIndex === 0;
+
+          refs.journeyProgress
+            .querySelectorAll(".progress-city")
+            .forEach((node, index) => {
+              node.classList.toggle("active", index === cityIndex);
+              node.classList.toggle("passed", index < cityIndex);
+            });
+
+          const mapOffsets = [
+            ["-7%", "8%"],
+            ["4%", "1%"],
+            ["9%", "-6%"],
+          ];
+          refs.storyMapBg.style.setProperty(
+            "--story-map-x",
+            mapOffsets[photoIndex][0],
+          );
+          refs.storyMapBg.style.setProperty(
+            "--story-map-y",
+            mapOffsets[photoIndex][1],
+          );
+
+          if (animateDirection && !reducedMotion) {
+            const from = animateDirection > 0 ? "10%" : "-10%";
+            const to = animateDirection > 0 ? "-12%" : "12%";
+            refs.storyPhoto.animate(
+              [
+                { opacity: 0.2, transform: `translateX(${from}) scale(1.035)` },
+                { opacity: 1, transform: "translateX(0) scale(1)" },
+              ],
+              { duration: 520, easing: "cubic-bezier(.22,1,.36,1)" },
+            );
+            oldPhoto
+              .animate(
+                [
+                  { opacity: 1, transform: "translateX(0) scale(1)" },
+                  { opacity: 0, transform: `translateX(${to}) scale(.985)` },
+                ],
+                { duration: 420, easing: "cubic-bezier(.65,0,.35,1)" },
+              )
+              .finished.finally(() => oldPhoto.remove());
+            refs.storyCopy.animate(
+              [
+                {
+                  opacity: 0,
+                  transform: `translateX(${animateDirection * 12}px)`,
+                },
+                { opacity: 1, transform: "translateX(0)" },
+              ],
+              { duration: 380, easing: "cubic-bezier(.22,1,.36,1)" },
+            );
+          }
+        };
+
+        const createTravelClone = (rect, city, photo) => {
+          const clone = document.createElement("div");
+          const position = spritePosition(city, photo);
+          clone.className = "travel-clone";
+          clone.style.left = `${rect.left}px`;
+          clone.style.top = `${rect.top}px`;
+          clone.style.width = `${rect.width}px`;
+          clone.style.height = `${rect.height}px`;
+          clone.style.backgroundPosition = `${position.x} ${position.y}`;
+          clone.style.borderRadius = "2px";
+          refs.flightLayer.appendChild(clone);
+          return clone;
+        };
+
+        const openStory = async (
+          nextCityIndex,
+          nextPhotoIndex = 0,
+          sourceElement = null,
+        ) => {
+          if (isTransitioning) return;
+          isTransitioning = true;
+          stopJourney();
+          revealAll();
+          cityIndex = nextCityIndex;
+          photoIndex = nextPhotoIndex;
+          updateStory();
+
+          const source =
+            sourceElement || stopElements()[cityIndex].querySelector(".thumb");
+          const sourceRect = source.getBoundingClientRect();
+          const targetRect = refs.app.getBoundingClientRect();
+          refs.storyScreen.classList.add("preparing");
+          refs.storyScreen.setAttribute("aria-hidden", "false");
+
+          if (!reducedMotion) {
+            const clone = createTravelClone(
+              sourceRect,
+              cities[cityIndex],
+              photoIndex,
+            );
+            await clone.animate(
+              [
+                {
+                  left: `${sourceRect.left}px`,
+                  top: `${sourceRect.top}px`,
+                  width: `${sourceRect.width}px`,
+                  height: `${sourceRect.height}px`,
+                  borderRadius: "2px",
+                },
+                {
+                  left: `${targetRect.left}px`,
+                  top: `${targetRect.top}px`,
+                  width: `${targetRect.width}px`,
+                  height: `${targetRect.height}px`,
+                  borderRadius: getComputedStyle(refs.app).borderRadius,
+                },
+              ],
+              {
+                duration: 920,
+                easing: "cubic-bezier(.65,0,.35,1)",
+                fill: "forwards",
+              },
+            ).finished;
+            clone.remove();
+          }
+
+          refs.storyScreen.classList.remove("preparing");
+          refs.storyScreen.classList.add("active");
+          refs.mapScreen.classList.add("is-muted");
+          refs.mapScreen.setAttribute("aria-hidden", "true");
+          isTransitioning = false;
+        };
+
+        const closeStory = async () => {
+          if (isTransitioning) return;
+          isTransitioning = true;
+          const city = cities[cityIndex];
+          const targetStop = stopElements()[cityIndex];
+          const target = targetStop.querySelector(".thumb");
+          setPhotoSprite(target, city, photoIndex);
+          targetStop.dataset.photo = String(photoIndex);
+          refs.mapScreen.classList.remove("is-muted");
+          refs.mapScreen.setAttribute("aria-hidden", "false");
+          const sourceRect = refs.storyFrame.getBoundingClientRect();
+          const targetRect = target.getBoundingClientRect();
+
+          if (!reducedMotion) {
+            const clone = createTravelClone(sourceRect, city, photoIndex);
+            refs.storyScreen.style.opacity = "0";
+            await clone.animate(
+              [
+                {
+                  left: `${sourceRect.left}px`,
+                  top: `${sourceRect.top}px`,
+                  width: `${sourceRect.width}px`,
+                  height: `${sourceRect.height}px`,
+                  borderRadius: "24px",
+                },
+                {
+                  left: `${targetRect.left}px`,
+                  top: `${targetRect.top}px`,
+                  width: `${targetRect.width}px`,
+                  height: `${targetRect.height}px`,
+                  borderRadius: "1px",
+                },
+              ],
+              {
+                duration: 820,
+                easing: "cubic-bezier(.65,0,.35,1)",
+                fill: "forwards",
+              },
+            ).finished;
+            clone.remove();
+            refs.storyScreen.style.opacity = "";
+          }
+
+          refs.storyScreen.classList.remove("active", "preparing");
+          refs.storyScreen.setAttribute("aria-hidden", "true");
+          isTransitioning = false;
+        };
+
+        const showTransit = (fromIndex, toIndex) => {
+          if (isTransitioning) return;
+          isTransitioning = true;
+          const from = cities[fromIndex];
+          const to = cities[toIndex];
+          refs.ticketFrom.textContent = from.name;
+          refs.ticketTo.textContent = to.name;
+          refs.ticketTime.innerHTML = `${to.date.slice(0, 5)}<br>${from.travel}`;
+          refs.transitHeading.textContent = from.nextHeading;
+          refs.transitSub.textContent = from.nextSub;
+          refs.transitMode.textContent =
+            fromIndex === 2
+              ? "D1781 · MOUNTAIN EXPRESS"
+              : "G87 · HIGH-SPEED RAIL";
+          refs.vehicle.textContent = fromIndex === 2 ? "轨" : "车";
+          refs.transitScreen.classList.add("active");
+          refs.transitScreen.setAttribute("aria-hidden", "false");
+
+          const finish = () => {
+            clearTimeout(transitTimer);
+            refs.transitScreen.classList.remove("active");
+            refs.transitScreen.setAttribute("aria-hidden", "true");
+            cityIndex = toIndex;
+            photoIndex = 0;
+            updateStory(1);
+            isTransitioning = false;
+          };
+
+          if (reducedMotion) {
+            transitTimer = setTimeout(finish, 80);
+            return;
+          }
+
+          refs.vehicle
+            .getAnimations()
+            .forEach((animation) => animation.cancel());
+          refs.vehicle.animate(
+            [
+              { offsetDistance: "0%", transform: "scale(.86)" },
+              { offsetDistance: "100%", transform: "scale(1)" },
+            ],
+            {
+              duration: 1250,
+              easing: "cubic-bezier(.65,0,.35,1)",
+              fill: "forwards",
+            },
+          );
+          document
+            .getElementById("transitLine")
+            .animate([{ strokeDashoffset: 130 }, { strokeDashoffset: 0 }], {
+              duration: 1150,
+              easing: "linear",
+            });
+          transitTimer = setTimeout(finish, 1380);
+          refs.skipTransit.onclick = finish;
+        };
+
+        const changePhoto = (direction) => {
+          if (isTransitioning) return;
+          const next = photoIndex + direction;
+          if (next < 0) {
+            if (cityIndex > 0) {
+              cityIndex -= 1;
+              photoIndex = cities[cityIndex].photos.length - 1;
+              updateStory(-1);
+            }
+            return;
+          }
+          if (next >= cities[cityIndex].photos.length) {
+            if (cityIndex < cities.length - 1)
+              showTransit(cityIndex, cityIndex + 1);
+            else closeStory();
+            return;
+          }
+          photoIndex = next;
+          updateStory(direction);
+        };
+
+        const initializeRoute = () => {
+          const d = routePathData();
+          refs.routePath.setAttribute("d", d);
+          refs.routeUnderlay.setAttribute("d", d);
+          refs.routeDashes.setAttribute("d", d);
+          routeLength = refs.routePath.getTotalLength();
+          [refs.routePath, refs.routeUnderlay, refs.routeDashes].forEach(
+            (path) => {
+              path.style.strokeDasharray = String(routeLength);
+              path.style.strokeDashoffset = String(routeLength);
+            },
+          );
+        };
+
+        refs.replayButton.addEventListener("click", () => startJourney(true));
+        refs.pauseReplay.addEventListener("click", () => {
+          if (!journeyState) {
+            startJourney(true);
+            refs.pauseReplay.textContent = "Ⅱ";
+            return;
+          }
+          if (journeyState.pausedAt === null) {
+            journeyState.pausedAt = performance.now();
+            refs.pauseReplay.textContent = "▶";
+            refs.pauseReplay.setAttribute("aria-label", "继续回放");
+            refs.replayDetail.textContent =
+              "回放已暂停，可以进入当前地点自由浏览";
+          } else {
+            journeyState.totalPaused +=
+              performance.now() - journeyState.pausedAt;
+            journeyState.pausedAt = null;
+            refs.pauseReplay.textContent = "Ⅱ";
+            refs.pauseReplay.setAttribute("aria-label", "暂停回放");
+          }
+        });
+
+        refs.enterReplayStop.addEventListener("click", () => {
+          const target = journeyState?.current ?? 0;
+          openStory(
+            Math.max(0, target),
+            0,
+            stopElements()[Math.max(0, target)].querySelector(".thumb"),
+          );
+        });
+
+        refs.backButton.addEventListener("click", closeStory);
+        refs.prevPhoto.addEventListener("click", () => changePhoto(-1));
+        refs.nextPhoto.addEventListener("click", () => changePhoto(1));
+        refs.favoriteButton.addEventListener("click", () => {
+          const active = refs.favoriteButton.classList.toggle("selected");
+          refs.favoriteButton.textContent = active ? "♥" : "♡";
+          refs.favoriteButton.style.color = active ? "#d7ad66" : "";
+          refs.favoriteButton.animate(
+            [
+              { transform: "scale(.8)" },
+              { transform: "scale(1.15)" },
+              { transform: "scale(1)" },
+            ],
+            {
+              duration: reducedMotion ? 1 : 360,
+              easing: "cubic-bezier(.22,1,.36,1)",
+            },
+          );
+        });
+
+        refs.journeyProgress.addEventListener("click", (event) => {
+          const target = event.target.closest(".progress-city");
+          if (!target) return;
+          const nextCity = Number(target.dataset.index);
+          if (nextCity === cityIndex) return;
+          const direction = nextCity > cityIndex ? 1 : -1;
+          cityIndex = nextCity;
+          photoIndex = 0;
+          updateStory(direction);
+        });
+
+        refs.storyFrame.addEventListener("pointerdown", (event) => {
+          pointerStart = { x: event.clientX, y: event.clientY };
+        });
+        refs.storyFrame.addEventListener("pointerup", (event) => {
+          if (!pointerStart) return;
+          const dx = event.clientX - pointerStart.x;
+          const dy = event.clientY - pointerStart.y;
+          pointerStart = null;
+          if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.25)
+            changePhoto(dx < 0 ? 1 : -1);
+        });
+        refs.storyFrame.addEventListener(
+          "pointercancel",
+          () => (pointerStart = null),
+        );
+
+        window.addEventListener("keydown", (event) => {
+          if (!refs.storyScreen.classList.contains("active")) return;
+          if (event.key === "ArrowLeft") changePhoto(-1);
+          if (event.key === "ArrowRight") changePhoto(1);
+          if (event.key === "Escape") closeStory();
+        });
+
+        const initialize = async () => {
+          await buildMap();
+          createStops();
+          buildProgress();
+          initializeRoute();
+          setPhotoSprite(refs.storyPhoto, cities[0], 0);
+          updateStory();
+          window.setTimeout(() => startJourney(false), reducedMotion ? 0 : 420);
+        };
+
+        initialize();
+      })();
+    </script>
+  </body>
+</html>

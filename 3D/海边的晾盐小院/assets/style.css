@@ -1,0 +1,249 @@
+:root {
+  --ink: #5b705e;
+  --paper: #fffae9;
+  --quiet: #7a8c76;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #dfdcc7;
+  color: var(--ink);
+  font-family: "Songti SC", "STSong", serif;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible {
+  outline: 2px solid #6d927d;
+  outline-offset: 4px;
+}
+#courtyard {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: none;
+}
+#stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100vw, 177.683vh);
+  height: max(100vh, 56.28vw);
+  transform: translate(-50%, -50%);
+}
+#scene,
+#fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#fallback {
+  pointer-events: none;
+  user-select: none;
+}
+#scene {
+  cursor: default;
+  touch-action: none;
+}
+header {
+  position: fixed;
+  top: 27px;
+  left: 29px;
+  pointer-events: none;
+  z-index: 5;
+  color: #4e685d;
+  text-shadow: 0 1px 8px #fff8dfdd;
+}
+header > span {
+  font-size: 9px;
+  letter-spacing: 0.15em;
+}
+h1 {
+  font-size: 21px;
+  letter-spacing: 0.16em;
+  font-weight: 500;
+  margin: 8px 0;
+}
+.moment {
+  position: fixed;
+  right: 29px;
+  top: 35px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: #6c816a;
+  text-shadow: 0 1px 8px #fff7d8;
+}
+.moment i {
+  height: 5px;
+  width: 5px;
+  border-radius: 50%;
+  background: #95a783;
+}
+#hint {
+  position: fixed;
+  bottom: 101px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  white-space: nowrap;
+  color: #6d7e68;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-shadow:
+    0 1px 6px #fff7dd,
+    0 0 10px #fff8df;
+}
+.controls {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 13px;
+  border: 1px solid #fff9e7c9;
+  background: #fff9e8e6;
+  backdrop-filter: blur(12px);
+  border-radius: 40px;
+  box-shadow:
+    0 8px 30px #627b6220,
+    inset 0 1px 0 #fffdf4;
+  z-index: 8;
+}
+.controls button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 13px;
+  border-radius: 30px;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+.controls button:hover {
+  background: #879d7520;
+}
+.controls button[aria-pressed="true"] {
+  background: #dfe9d8;
+  color: #59725d;
+}
+.controls b {
+  height: 17px;
+  width: 1px;
+  background: #9aa28244;
+  margin: 0 4px;
+}
+.controls .icon-only {
+  padding: 10px;
+}
+.controls svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#loading {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: #eee8d7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  transition: opacity 0.8s;
+  color: #6a856f;
+  font-size: 13px;
+  letter-spacing: 0.19em;
+}
+.loader-mark {
+  font-size: 60px;
+  font-weight: 300;
+  color: #8fae9a;
+}
+#load-note {
+  font-size: 12px;
+  letter-spacing: normal;
+  max-width: 80vw;
+  text-align: center;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  header {
+    top: 20px;
+    left: 19px;
+  }
+  header > span {
+    font-size: 8px;
+  }
+  h1 {
+    font-size: 17px;
+  }
+  .moment {
+    top: 24px;
+    right: 18px;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+  .controls {
+    bottom: max(28px, env(safe-area-inset-bottom));
+    padding: 6px 8px;
+    gap: 0;
+  }
+  .controls button {
+    padding: 9px 10px;
+    font-size: 11px;
+    gap: 5px;
+  }
+  .controls svg {
+    width: 17px;
+    height: 17px;
+  }
+  .controls .icon-only {
+    padding: 9px;
+  }
+  #hint {
+    bottom: 92px;
+    font-size: 10px;
+    letter-spacing: 0.05em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #loading {
+    transition: none;
+  }
+}
+
+header {
+  color: #fff6df;
+  text-shadow:
+    0 1px 4px #52604c,
+    0 2px 15px #4c4c3b88;
+}

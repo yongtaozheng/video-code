@@ -37,14 +37,15 @@
         padding: 24px;
         color: var(--ink);
         font-family:
-          "Avenir Next",
-          "PingFang SC",
-          "Hiragino Sans GB",
-          "Microsoft YaHei",
+          "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
           sans-serif;
         background:
           linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+          linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.08) 1px,
+            transparent 1px
+          ),
           var(--page);
         background-size: 42px 42px;
       }
@@ -77,7 +78,7 @@
         border-radius: 26px;
         background:
           linear-gradient(180deg, rgba(6, 18, 28, 0.08), rgba(6, 18, 28, 0.2)),
-          url("../images/20230327231735_a195d.jpg") center / cover;
+          url("assets/20230327231735_a195d.jpg") center / cover;
         user-select: none;
       }
 
@@ -87,8 +88,16 @@
         inset: 0;
         background:
           linear-gradient(rgba(142, 224, 222, 0.38) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(142, 224, 222, 0.34) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(0, 208, 212, 0.08), rgba(255, 92, 124, 0.1));
+          linear-gradient(
+            90deg,
+            rgba(142, 224, 222, 0.34) 1px,
+            transparent 1px
+          ),
+          linear-gradient(
+            90deg,
+            rgba(0, 208, 212, 0.08),
+            rgba(255, 92, 124, 0.1)
+          );
         background-size:
           100% 25%,
           25% 100%,
@@ -101,7 +110,12 @@
         content: "";
         position: absolute;
         inset: 0;
-        background: linear-gradient(90deg, rgba(255, 71, 108, 0.18), transparent 38%, rgba(0, 220, 210, 0.12));
+        background: linear-gradient(
+          90deg,
+          rgba(255, 71, 108, 0.18),
+          transparent 38%,
+          rgba(0, 220, 210, 0.12)
+        );
         pointer-events: none;
       }
 
@@ -353,8 +367,14 @@
         content: "";
         width: 32px;
         height: 34px;
-        background:
-          linear-gradient(90deg, #ffffff 0 4px, transparent 4px 13px, #ffffff 13px 17px, transparent 17px 26px, #ffffff 26px 30px);
+        background: linear-gradient(
+          90deg,
+          #ffffff 0 4px,
+          transparent 4px 13px,
+          #ffffff 13px 17px,
+          transparent 17px 26px,
+          #ffffff 26px 30px
+        );
         border-radius: 4px;
         opacity: 0.9;
       }
@@ -566,7 +586,12 @@
       <h1 class="title">曲线滑块验证</h1>
 
       <section class="scene" aria-label="曲线匹配验证区域">
-        <svg class="curve-board" viewBox="0 0 656 436" preserveAspectRatio="none" aria-hidden="true">
+        <svg
+          class="curve-board"
+          viewBox="0 0 656 436"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
           <g class="distractor-slot" id="distractorA">
             <path class="distractor-curve is-wide"></path>
             <path class="distractor-curve is-warm"></path>
@@ -616,7 +641,12 @@
 
       <footer class="footer">
         <div class="action-list">
-          <button class="action" id="refreshBtn" type="button" aria-label="刷新验证">
+          <button
+            class="action"
+            id="refreshBtn"
+            type="button"
+            aria-label="刷新验证"
+          >
             <span aria-hidden="true">↻</span>
             刷新
           </button>
@@ -635,7 +665,9 @@
       const targetDark = document.getElementById("targetDark");
       const targetGold = document.getElementById("targetGold");
       const targetCyan = document.getElementById("targetCyan");
-      const distractorSlots = [...document.querySelectorAll(".distractor-slot")].map((slot) => [...slot.querySelectorAll("path")]);
+      const distractorSlots = [
+        ...document.querySelectorAll(".distractor-slot"),
+      ].map((slot) => [...slot.querySelectorAll("path")]);
       const targetLeftPin = document.getElementById("targetLeftPin");
       const targetRightPin = document.getElementById("targetRightPin");
       const mainShadow = document.getElementById("mainShadow");
@@ -709,7 +741,9 @@
         for (let index = 1; index < state.samples.length; index += 1) {
           const previous = state.samples[index - 1];
           const current = state.samples[index];
-          const velocity = (current.progress - previous.progress) / Math.max(1, current.time - previous.time);
+          const velocity =
+            (current.progress - previous.progress) /
+            Math.max(1, current.time - previous.time);
 
           if (index > 1 && Math.abs(velocity - lastVelocity) > 0.00035) {
             directionChanges += 1;
@@ -730,7 +764,10 @@
         const progressPath = makeCurve(state.progress);
         const progressPercent = Math.round(state.progress * 100);
         const handleOffset = sliderThumb.offsetWidth / 2;
-        const usableWidth = Math.max(1, slider.clientWidth - sliderThumb.offsetWidth);
+        const usableWidth = Math.max(
+          1,
+          slider.clientWidth - sliderThumb.offsetWidth,
+        );
         const thumbX = handleOffset + state.progress * usableWidth;
 
         targetDark.setAttribute("d", targetPath);
@@ -825,7 +862,10 @@
 
         captcha.classList.add("is-fail");
         captcha.classList.remove("is-success");
-        statusText.textContent = diff <= 0.026 ? "拖动轨迹过短，请重新验证" : `偏差 ${Math.round(diff * 100)}%，请重试`;
+        statusText.textContent =
+          diff <= 0.026
+            ? "拖动轨迹过短，请重新验证"
+            : `偏差 ${Math.round(diff * 100)}%，请重试`;
         window.setTimeout(() => captcha.classList.remove("is-fail"), 360);
         window.setTimeout(() => {
           statusText.textContent = "请拖动滑块调整白色曲线";
@@ -851,7 +891,10 @@
         if (!state.dragging || state.verified) return;
 
         setProgressFromPointer(event);
-        state.samples.push({ progress: state.progress, time: performance.now() });
+        state.samples.push({
+          progress: state.progress,
+          time: performance.now(),
+        });
         if (state.samples.length > 54) state.samples.shift();
       }
 
@@ -875,19 +918,33 @@
       sliderThumb.addEventListener("keydown", (event) => {
         if (state.verified) return;
 
-        const keys = ["ArrowLeft", "ArrowDown", "ArrowRight", "ArrowUp", "Home", "End", "Enter", " "];
+        const keys = [
+          "ArrowLeft",
+          "ArrowDown",
+          "ArrowRight",
+          "ArrowUp",
+          "Home",
+          "End",
+          "Enter",
+          " ",
+        ];
         if (!keys.includes(event.key)) return;
 
         event.preventDefault();
         cancelAnimationFrame(state.animationFrame);
         state.startedAt ||= performance.now() - 800;
 
-        if (event.key === "ArrowLeft" || event.key === "ArrowDown") setProgress(state.progress - 0.012);
-        if (event.key === "ArrowRight" || event.key === "ArrowUp") setProgress(state.progress + 0.012);
+        if (event.key === "ArrowLeft" || event.key === "ArrowDown")
+          setProgress(state.progress - 0.012);
+        if (event.key === "ArrowRight" || event.key === "ArrowUp")
+          setProgress(state.progress + 0.012);
         if (event.key === "Home") setProgress(0);
         if (event.key === "End") setProgress(1);
         if (event.key === "Enter" || event.key === " ") {
-          state.samples.push({ progress: state.progress, time: performance.now() });
+          state.samples.push({
+            progress: state.progress,
+            time: performance.now(),
+          });
           verify();
         }
       });
